@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Erabiltzailearen eskuliburua · 1.0.4 bertsioa**
+**Erabiltzailearen eskuliburua · 1.0.5 bertsioa**
 
 # Gau osoa, zure mugikorretik
 
@@ -966,7 +966,7 @@ Flatak zuzeneko pilaketa desaktibatuta dagoenean ere biltzen dira: iragazki bate
 
 ### Mosaiko bat
 
-Mosaiko batean sekuentziak panel bakoitza osorik egiten du eta gero hurrengoa, eta panel bakoitzak bere pilaketa du, bere dark eta flatekin kalibratua. **Pilaketa** aukeratuta, Irudiak mosaiko osoa erakusten du eraikitzen den bitartean: panel bakoitza zeruko bere tokian, bere zentratzeak ebatzi bezala, gainjartzen diren tokian hondoa auzokoenarekin berdinduta eta junturak urtuta, eta tiratze bakarra eta kolore-oreka bakarra guztiarentzat. Pilatzen ari den panelak ertz urrekara du eta argazki bakoitzarekin hazten da; falta direnak, marra etenez. Tamainaren laurdenean dagoen ikuspegia da, edo txikiagoa mosaiko handi batean, mugikorraren memorian sar dadin, eta JPG gisa gordetzen da, adibidez *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, panel bakoitzaren ondoren eta sekuentzia amaitzean. Azken mosaikoa panelen pilaketekin muntatzen da Siril edo PixInsight-en.
+Mosaiko batean sekuentziak panel bakoitza osorik egiten du eta gero hurrengoa, eta panel bakoitzak bere pilaketa du, bere dark eta flatekin kalibratua. **Pilaketa** aukeratuta, Irudiak mosaiko osoa erakusten du eraikitzen den bitartean: panel bakoitza zeruko bere tokian, bere zentratzeak ebatzi bezala, gainjartzen diren tokian hondoa auzokoenarekin berdinduta eta junturak urtuta, eta tiratze bakarra eta kolore-oreka bakarra guztiarentzat. Pilatzen ari den panelak ertz urrekara du eta argazki bakoitzarekin hazten da; falta direnak, marra etenez. Tamainaren laurdenean dagoen ikuspegia da, edo txikiagoa mosaiko handi batean, mugikorraren memorian sar dadin, eta JPG gisa gordetzen da, adibidez *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, panel bakoitzaren ondoren eta sekuentzia amaitzean. Azken mosaikoa panelen pilaketekin muntatzen da Siril edo PixInsight-en. Bere panelak txandaka egiten dituen mosaiko batek ([25. kapitulua](#simple)) panelaren pilaketa berri bat hasten du txanda bakoitzean.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="M 31-ren zuzeneko mosaikoa: lautik hiru panel pilatuta, hirugarrena hazten"><br><sub><b>Mosaiko bat.</b> Lautik hirugarren panela, hazten.</sub></td>
@@ -1080,7 +1080,7 @@ Denbora-lerroak helburu bakoitza erakusten du hasieratik amaierara, eta egunsent
 ### Helburu baten txartela
 
 - Haren izena, noiz amaitzen den, eta zakarrontziaren ikonoa, kentzeko.
-- Mosaiko baterako, haren panel kopurua; esposizioak panel bakoitzari aplikatzen zaizkio.
+- Mosaiko baterako, haren panel kopurua eta **Panelak** errenkada, panelak bata bestearen atzetik edo txandaka egiten dituena; esposizioak panel bakoitzari aplikatzen zaizkio.
 - Errenkada bat iragazki eta esposizio bakoitzeko, adibidez *IR · 60 s × 45 panel bakoitzeko*, egindako eta guztizko argazkiekin. Sakatu errenkada bat aldatzeko; **Esposizioak** botoiak beste iragazki bat gehitzen du.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ Denbora-lerroak helburu bakoitza erakusten du hasieratik amaierara, eta egunsent
 ### Esposizioak
 
 Orriak helburu baten esposizioen errenkada bat ezartzen du: **Iragazkia**, **Denbora** (10, 30, 60 edo 120 s, edo **Beste bat**), eta **Argazki kopurua** teklatuan. Idatzi ahala, erakusten du zenbat iraungo duten eta noiz arte, edo egunsentiaren ondoren amaituko liratekeela. **Gorde** botoiak gordetzen du; **Kendu esposizio hauek** botoiak errenkada ezabatzen du helburuak bat baino gehiago dituenean.
+
+### Mosaiko bat hainbat gauetan
+
+Gau batean sartzen diren baino argazki gehiago behar dituen mosaiko batek bere panelak txandaka egin ditzake, panel guztiek zeru-nahasketa bera jaso dezaten (gardentasuna, Ilargia, altuera) eta elkartzean bat etor daitezen. Helburuaren txartelean, sakatu **Panelak** eta aukeratu **Txandaka**; gero idatzi teklatuan zenbat argazkiro aldatzen duen panela: 20 lehenespenez. Zenbakiaren azpian, txanda batek zenbat irauten duen eta aldaketa bakoitzak zer kostatzen duen esaten du: hurrengo panelera joatea eta zentratzea.
+
+- **Argazki onak panel bakoitzeko.** Esposizio-errenkada bakoitza panel bakoitzerako argazki onen xede bihurtzen da, adibidez *IR · 60 s · 300 on panel bakoitzeko*. Saioaren historialak baztertzen dituen argazkiak, hodeiekin, izar gutxirekin edo zeru argiarekin bezala, ez dira kontatzen. Kontuak gau batetik bestera jarraitzen du; esposizioen orriko **Eutsi zerotik kontatzeko** botoiak ahazten du.
+- **Txandak.** Beti atzeratuen dagoen panelarekin jarraitzen du, eta zure horizontearen edo altuera-mugaren azpian dagoen panela saltatzen du gora igo arte. Txanda bakoitzean panelera joan eta zentratzen du. Egunsenti astronomikoan gelditzen da; beste gau batean, hasi berriro plana eta dituen argazki onekin jarraituko du.
+- **Planak** gaua mosaikoarekin betetzen du eta beste gau batean jarraituko duela esaten du, egunsentia baino lehen sartzen ez dela ohartarazi beharrean. Txartelak panel bakoitzaren argazki onak erakusten ditu, gaur zenbat sartzen diren eta beste gau baterako zenbat geratzen diren.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Gaur gauean: M 31 txandaka, 20 argazkiro, 300etik 120 eta 112 on panel bakoitzeko"><br><sub><b>Txandaka.</b> 600etik 232 on, aurreko gauetakoak.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="Panelak orria: txandaka, aldatu panela 20 argazkiro"><br><sub><b>Panelak.</b> 60 s-ko 20 argazkiko txanda batek 22 min inguru irauten du.</sub></td>
+</tr></table>
 
 ### Arauak
 
@@ -1231,11 +1244,14 @@ Behar duzun guztia pantaila bakarrean sartzen da, korritu gabe:
 - **Azken argazkia:** haren miniatura, ona ala baztertua izan den, haren HFRa eta izarrak, eta gaueko HFR kurba. Zuzeneko pilaketa aktibatuta, pilaketa erakusten du: sakatu Irudia atalean irekitzeko.
 - **Hurrengoa:** datorrena, hala nola hurrengo foku automatikoa, hurrengo helbururako aldaketa eta aparkatzea, beren orduekin.
 
+Txandaka doan mosaiko batean, helburuak bere txandako argazkia esaten du, adibidez *bere txandako 9. argazkia, 20-tik*; argazkiak panelaren argazki onak kontatzen ditu bere xedearen aldean, adibidez *Argazkia 131 / 300 · onak 2. panelean*; aurrerapenak barra bat du panel bakoitzeko; azken argazkiak *ez da kontatzen* esaten du baztertzen denean; eta Hurrengoak hurrengo panelerako aldaketa erakusten du, zenbat argazki eta minutu barru.
+
 **Pausatu** botoiak berehala gelditzen du, martxan dagoen argazkia baztertuz, eta jarraipenak aurrera jarraitzen du; **Jarraitu** bihurtzen da, eta horrek agindu beretik jarraitzen du, jada ateratako argazkiekin. **Eduki sakatuta gelditzeko** botoiak sekuentzia amaitzen du.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Gaua sekuentzia martxan dagoela: M 31 1. panela, argazkia 35 / 120"><br><sub><b>Martxan.</b> 06:56an amaitzen da, 06:44ko egunsentiaren ondoren.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Gaua martxan, zuzeneko pilaketa azken argazkiaren txartelean"><br><sub><b>Zuzeneko pilaketarekin,</b> pilaketa txartelean.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="Gaua martxan txandaka doan mosaiko batean: 2. panela, bere txandako 9. argazkia 20-tik, 131 / 300"><br><sub><b>Txandaka.</b> 1. panelera aldaketa 12 argazki barru.</sub></td>
 </tr></table>
 
 ### Aplikazioaren beste leku batzuetan
@@ -1673,6 +1689,6 @@ Zeruko argazkiak ez dira aplikazioaren parte. N.I.N.A.-ren webgunetik deskargatz
 
 ---
 
-Yacanaren erabiltzailearen eskuliburua, 1.0.4 bertsiorako. Pantailak aplikazioaren beraren erreferentziako pantaila-argazkiak dira; haietako zeruko argazkiak N.I.N.A.-ren DSS cachekoak dira, eta M 31ren pilaketa Seestar S50 Pro batekin ateratako 20 s-ko 544 argazkik osatzen dute, gero prozesatuta.
+Yacanaren erabiltzailearen eskuliburua, 1.0.5 bertsiorako. Pantailak aplikazioaren beraren erreferentziako pantaila-argazkiak dira; haietako zeruko argazkiak N.I.N.A.-ren DSS cachekoak dira, eta M 31ren pilaketa Seestar S50 Pro batekin ateratako 20 s-ko 544 argazkik osatzen dute, gero prozesatuta.
 
 Zerbait oker edo falta dela ikusi duzu? Ireki gai bat [proiektuaren arazoen jarraipen-sisteman](https://github.com/yacana-app/yacana/issues).

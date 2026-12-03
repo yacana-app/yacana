@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manuale utente · versione 1.0.4**
+**Manuale utente · versione 1.0.5**
 
 # Tutta la notte, dal tuo telefono
 
@@ -966,7 +966,7 @@ I flat si raccolgono anche con lo stack dal vivo spento: quando la serie di un f
 
 ### Un mosaico
 
-In un mosaico la sequenza fa ogni pannello intero e poi il successivo, e ogni pannello ha il proprio stack, calibrato con i suoi dark e i suoi flat. Con **Stack**, Ripresa mostra il mosaico intero mentre si costruisce: ogni pannello al suo posto nel cielo, come l'ha risolto il suo centraggio, con lo sfondo uguagliato a quello dei vicini dove si sovrappongono e le giunture sfumate, e un solo stretch e un solo bilanciamento del colore per tutto. Il pannello in stacking ha il bordo dorato e cresce a ogni posa; quelli che mancano sono tratteggiati. È una vista a un quarto della dimensione, o più piccola per un mosaico grande così che stia nella memoria del telefono, e viene salvata come JPG, ad esempio *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, dopo ogni pannello e alla fine della sequenza. Il mosaico finale si monta con gli stack dei pannelli in Siril o PixInsight.
+In un mosaico la sequenza fa ogni pannello intero e poi il successivo, e ogni pannello ha il proprio stack, calibrato con i suoi dark e i suoi flat. Con **Stack**, Ripresa mostra il mosaico intero mentre si costruisce: ogni pannello al suo posto nel cielo, come l'ha risolto il suo centraggio, con lo sfondo uguagliato a quello dei vicini dove si sovrappongono e le giunture sfumate, e un solo stretch e un solo bilanciamento del colore per tutto. Il pannello in stacking ha il bordo dorato e cresce a ogni posa; quelli che mancano sono tratteggiati. È una vista a un quarto della dimensione, o più piccola per un mosaico grande così che stia nella memoria del telefono, e viene salvata come JPG, ad esempio *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, dopo ogni pannello e alla fine della sequenza. Il mosaico finale si monta con gli stack dei pannelli in Siril o PixInsight. Un mosaico che alterna i suoi pannelli ([capitolo 25](#simple)) inizia un nuovo stack del pannello a ogni turno.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="Il mosaico dal vivo di M 31: tre pannelli su quattro in stack, il terzo che cresce"><br><sub><b>Un mosaico.</b> Il terzo pannello su quattro, che cresce.</sub></td>
@@ -1080,7 +1080,7 @@ La linea del tempo mostra ogni oggetto dal suo inizio alla sua fine, e l'alba. S
 ### La scheda di un oggetto
 
 - Il suo nome, quando finisce e l'icona del cestino per rimuoverlo.
-- Per un mosaico, il suo numero di pannelli; le esposizioni valgono per ogni pannello.
+- Per un mosaico, il suo numero di pannelli e la riga **Pannelli**, che li riprende uno dopo l'altro o a turno; le esposizioni valgono per ogni pannello.
 - Una riga per filtro ed esposizione, ad esempio *IR · 60 s × 45 per pannello*, con le pose fatte e il totale. Tocca una riga per cambiarla; **Esposizioni** aggiunge un altro filtro.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ La linea del tempo mostra ogni oggetto dal suo inizio alla sua fine, e l'alba. S
 ### Esposizioni
 
 La finestra imposta una riga delle esposizioni di un oggetto: il **Filtro**, il **Tempo** (10, 30, 60 o 120 s, oppure **Altro**) e il **Numero di pose** sul tastierino. Mentre scrivi, mostra quanto durano e fino a quando, oppure che finirebbero dopo l'alba. **Salva** la conserva; **Rimuovi queste esposizioni** elimina la riga quando l'oggetto ne ha più di una.
+
+### Un mosaico in più notti
+
+Un mosaico che ha bisogno di più pose di quante ne stiano in una notte può riprendere i suoi pannelli a turno, così ogni pannello riceve lo stesso miscuglio di cielo (trasparenza, Luna, altezza) e i pannelli combaciano quando li unisci. Nella scheda dell'oggetto, tocca **Pannelli** e scegli **Alternando**; poi scrivi sul tastierino ogni quante pose cambia pannello: 20 di predefinito. Sotto il numero dice quanto dura un turno e quanto costa ogni cambio: andare al pannello successivo e centrarlo.
+
+- **Pose buone per pannello.** Ogni riga di esposizioni diventa un traguardo di pose buone per ogni pannello, come *IR · 60 s · 300 buone per pannello*. Le pose che la cronologia della sessione scarta, come con le nuvole, con poche stelle o con il cielo chiaro, non contano. Il conteggio continua da una notte all'altra; **Tieni premuto per ripartire da zero**, nella finestra delle esposizioni, lo azzera.
+- **Turni.** Prosegue sempre con il pannello più indietro, e salta i pannelli sotto il tuo orizzonte o il limite di altezza finché non salgono. A ogni turno va al pannello e lo centra. Si ferma all'alba astronomica; un'altra notte, riavvia il piano e prosegue con le pose buone che ha.
+- **Il piano** riempie la notte con il mosaico e dice che continua un'altra notte, invece di avvisare che non ci sta prima dell'alba. La scheda mostra le pose buone di ogni pannello, quante ne stanno stanotte e quante ne restano per un'altra notte.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Stanotte: M 31 alternando ogni 20 pose, con 120 e 112 buone su 300 per pannello"><br><sub><b>Alternando.</b> 232 buone su 600, dalle notti precedenti.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="La finestra Pannelli: alternando, cambia pannello ogni 20 pose"><br><sub><b>Pannelli.</b> Un turno di 20 pose da 60 s dura circa 22 min.</sub></td>
+</tr></table>
 
 ### Regole
 
@@ -1231,11 +1244,14 @@ Tutto ciò che ti serve sta in una schermata, senza scorrere:
 - **Ultima posa:** la sua miniatura, se era buona o scartata, il suo HFR e le stelle, e la curva HFR della notte. Con lo stack dal vivo attivo, mostra lo stack: toccalo per aprirlo in Ripresa.
 - **Prossimo:** ciò che viene, come il prossimo autofocus, il cambio al prossimo oggetto e il parcheggio, con i loro orari.
 
+In un mosaico che alterna, l'oggetto dice la posa del suo turno, come *posa 9 di 20 del suo turno*; la posa conta le buone del pannello verso il suo traguardo, come *Posa 131 di 300 · buone nel pannello 2*; l'avanzamento ha una barra per pannello; l'ultima posa dice *non conta* quando viene scartata; e Prossimo mostra il cambio al pannello successivo, tra quante pose e minuti.
+
 **Pausa** si ferma subito, lasciando fuori la posa in corso, e l'inseguimento continua; diventa **Riprendi**, che prosegue dalla stessa istruzione con le pose già scattate. **Tieni premuto per fermare** termina la sequenza.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Notte mentre la sequenza è in corso: M 31 pannello 1, posa 35 di 120"><br><sub><b>In corso.</b> Finisce alle 06:56, dopo l'alba delle 06:44.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Notte in corso con lo stack dal vivo nella scheda dell'ultima posa"><br><sub><b>Con lo stack dal vivo,</b> lo stack nella scheda.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="La notte in corso in un mosaico che alterna: pannello 2, posa 9 di 20 del suo turno, 131 di 300"><br><sub><b>Alternando.</b> Cambio al pannello 1 tra 12 pose.</sub></td>
 </tr></table>
 
 ### Nel resto dell'app
@@ -1673,6 +1689,6 @@ Le foto del cielo non fanno parte dell'app. Le scarichi dal sito di N.I.N.A. o l
 
 ---
 
-Manuale utente di Yacana, per la versione 1.0.4. Le schermate sono gli screenshot di riferimento dell'app stessa; le foto del cielo che contengono vengono dalla cache DSS di N.I.N.A., e lo stack di M 31 è composto da 544 pose da 20 s scattate con un Seestar S50 Pro ed elaborate in seguito.
+Manuale utente di Yacana, per la versione 1.0.5. Le schermate sono gli screenshot di riferimento dell'app stessa; le foto del cielo che contengono vengono dalla cache DSS di N.I.N.A., e lo stack di M 31 è composto da 544 pose da 20 s scattate con un Seestar S50 Pro ed elaborate in seguito.
 
 Hai trovato qualcosa di sbagliato o mancante? Apri una issue nel [tracker delle issue del progetto](https://github.com/yacana-app/yacana/issues).

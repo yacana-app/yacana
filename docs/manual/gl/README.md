@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manual de usuario · versión 1.0.4**
+**Manual de usuario · versión 1.0.5**
 
 # Toda a noite, desde o teu móbil
 
@@ -966,7 +966,7 @@ Os flats recóllense mesmo co apilado en directo desactivado: unha vez completa 
 
 ### Un mosaico
 
-Nun mosaico a secuencia fai cada panel enteiro e despois o seguinte, e cada panel ten o seu propio apilado, calibrado cos seus darks e os seus flats. Con **Apilado**, Imaxe mostra o mosaico enteiro mentres se constrúe: cada panel no seu sitio do ceo, segundo a resolución do seu centrado, co fondo igualado ao dos seus veciños onde se solapan e as unións fundidas, e un só estirado e un só balance de cor para todo. O panel que se está apilando leva o bordo dourado e medra con cada toma; os que faltan, en descontinuo. É unha vista a un cuarto do tamaño, ou menor nun mosaico grande para que caiba na memoria do móbil, e gárdase como JPG, como *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, despois de cada panel e ao rematar a secuencia. O mosaico final móntase cos apilados dos paneis en Siril ou PixInsight.
+Nun mosaico a secuencia fai cada panel enteiro e despois o seguinte, e cada panel ten o seu propio apilado, calibrado cos seus darks e os seus flats. Con **Apilado**, Imaxe mostra o mosaico enteiro mentres se constrúe: cada panel no seu sitio do ceo, segundo a resolución do seu centrado, co fondo igualado ao dos seus veciños onde se solapan e as unións fundidas, e un só estirado e un só balance de cor para todo. O panel que se está apilando leva o bordo dourado e medra con cada toma; os que faltan, en descontinuo. É unha vista a un cuarto do tamaño, ou menor nun mosaico grande para que caiba na memoria do móbil, e gárdase como JPG, como *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, despois de cada panel e ao rematar a secuencia. O mosaico final móntase cos apilados dos paneis en Siril ou PixInsight. Un mosaico que alterna os seus paneis ([capítulo 25](#simple)) empeza un apilado novo do panel en cada quenda.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="O mosaico en directo de M 31: tres paneis de catro apilados, o terceiro medrando"><br><sub><b>Un mosaico.</b> O terceiro panel de catro, medrando.</sub></td>
@@ -1080,7 +1080,7 @@ A liña de tempo mostra cada obxectivo desde o seu comezo ata o seu final, e o a
 ### A tarxeta dun obxectivo
 
 - O seu nome, cando remata, e a icona da papeleira para quitalo.
-- Para un mosaico, o seu número de paneis; as exposicións aplícanse a cada panel.
+- Para un mosaico, o seu número de paneis e a fila **Paneis**, que os fai un tras outro ou por quendas; as exposicións aplícanse a cada panel.
 - Unha fila por filtro e exposición, como *IR · 60 s × 45 por panel*, coas tomas feitas e o total. Toca unha fila para cambiala; **Exposicións** engade outro filtro.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ A liña de tempo mostra cada obxectivo desde o seu comezo ata o seu final, e o a
 ### Exposicións
 
 A folla fixa unha fila das exposicións dun obxectivo: o **Filtro**, o **Tempo** (10, 30, 60 ou 120 s, ou **Outro**) e o **Número de tomas** no teclado numérico. Mentres escribes, mostra canto duran e ata cando, ou que rematarían despois do amencer. **Gardar** consérvaa; **Quitar estas exposicións** borra a fila cando o obxectivo ten máis dunha.
+
+### Un mosaico en varias noites
+
+Un mosaico que precisa máis tomas das que caben nunha noite pode facer os seus paneis por quendas, para que todos os paneis reciban a mesma mestura de ceo (transparencia, Lúa, altura) e casen ao unilos. Na tarxeta do obxectivo, toca **Paneis** e escolle **Alternando**; despois escribe no teclado numérico cada cantas tomas cambia de panel: 20 por defecto. Debaixo do número di canto dura unha quenda e o que custa cada cambio: ir ao seguinte panel e centralo.
+
+- **Tomas boas por panel.** Cada fila de exposicións pasa a ser unha meta de tomas boas para cada panel, como *IR · 60 s · 300 boas por panel*. As tomas que o historial da sesión descarta, como con nubes, con poucas estrelas ou co ceo claro, non contan. A conta segue dunha noite a outra; **Mantén para contar desde cero**, na folla de exposicións, esquécea.
+- **Quendas.** Sempre segue co panel que vai máis atrasado, e sáltase os paneis que estean baixo o teu horizonte ou o límite de altura ata que suban. En cada quenda vai ao panel e céntrao. Para no amencer astronómico; outra noite, volve empezar o plan e segue coas tomas boas que leva.
+- **O plan** enche a noite co mosaico e di que segue outra noite, en lugar de avisar de que non cabe antes do amencer. A tarxeta mostra as tomas boas de cada panel, cantas caben esta noite e cantas quedan para outra noite.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Esta noite: M 31 alternando cada 20 tomas, con 120 e 112 boas de 300 por panel"><br><sub><b>Alternando.</b> 232 de 600 boas, de noites anteriores.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="A folla Paneis: alternando, cambiar de panel cada 20 tomas"><br><sub><b>Paneis.</b> Unha quenda de 20 tomas de 60 s dura uns 22 min.</sub></td>
+</tr></table>
 
 ### Regras
 
@@ -1231,11 +1244,14 @@ Todo o que necesitas cabe nunha pantalla sen desprazarse:
 - **Última toma:** a súa miniatura, se foi boa ou descartada, o seu HFR e estrelas, e a curva de HFR da noite. Co apilado en directo activado, mostra o apilado: tócao para abrilo en Imaxe.
 - **Seguinte:** o que vén, como o seguinte autoenfoque, o cambio ao seguinte obxectivo e o aparcado, coas súas horas.
 
+Nun mosaico que alterna, o obxectivo di a toma da súa quenda, como *toma 9 de 20 da súa quenda*; a toma conta as boas do panel cara á súa meta, como *Toma 131 de 300 · boas no panel 2*; o progreso ten unha barra por panel; a última toma di *non conta* cando se descarta; e Seguinte mostra o cambio ao seguinte panel, dentro de cantas tomas e minutos.
+
 **Pausar** detén a secuencia ao momento, deixando fóra a toma en curso, e o seguimento continúa; pasa a ser **Seguir**, que continúa desde a mesma instrución coas tomas que xa fixo. **Mantén para parar** remata a secuencia.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Noite mentres a secuencia está en curso: M 31 panel 1, toma 35 de 120"><br><sub><b>En curso.</b> Remata ás 06:56, despois do amencer das 06:44.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Noite en curso co apilado en directo na tarxeta da última toma"><br><sub><b>Co apilado en directo,</b> o apilado na tarxeta.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="Noite en marcha nun mosaico que alterna: panel 2, toma 9 de 20 da súa quenda, 131 de 300"><br><sub><b>Alternando.</b> Cambio ao panel 1 dentro de 12 tomas.</sub></td>
 </tr></table>
 
 ### No resto da app
@@ -1673,6 +1689,6 @@ As fotos do ceo non forman parte da app. Descárgalas da web de N.I.N.A. ou imp�
 
 ---
 
-Manual de usuario de Yacana, para a versión 1.0.4. As pantallas son as capturas de referencia da propia app; as fotos do ceo que aparecen nelas son da caché DSS de N.I.N.A., e o apilado de M 31 son 544 tomas de 20 s feitas cun Seestar S50 Pro e procesadas despois.
+Manual de usuario de Yacana, para a versión 1.0.5. As pantallas son as capturas de referencia da propia app; as fotos do ceo que aparecen nelas son da caché DSS de N.I.N.A., e o apilado de M 31 son 544 tomas de 20 s feitas cun Seestar S50 Pro e procesadas despois.
 
 Atopaches algo incorrecto ou que falta? Abre unha incidencia no [xestor de incidencias do proxecto](https://github.com/yacana-app/yacana/issues).
