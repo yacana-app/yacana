@@ -10,6 +10,7 @@ import app.yacana.domain.focus.Autofocus
 import app.yacana.domain.imaging.CaptureController
 import app.yacana.domain.polar.PolarAlignment
 import app.yacana.domain.sequence.BlockTemplates
+import app.yacana.domain.sequence.MosaicProgress
 import app.yacana.domain.sequence.SavedSequences
 import app.yacana.domain.sequence.SequenceRunner
 import app.yacana.domain.sequence.Targets
@@ -118,6 +119,8 @@ data class AppServices(
     val favourites: Favourites = Favourites(),
     /** Tonight's targets, as framed and added to the sequence; only while the app is open by default. */
     val targets: Targets = Targets(),
+    /** The good frames of the mosaics that alternate, over every night; only while the app is open by default. */
+    val mosaicProgress: MosaicProgress = MosaicProgress(),
     /** "My sequences": the saved sequences; only while the app is open by default. */
     val savedSequences: SavedSequences = SavedSequences(),
     /** The advanced editor's templates; only while the app is open by default. */

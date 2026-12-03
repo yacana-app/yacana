@@ -1580,4 +1580,37 @@
     <string name="camera_gain_note">Par profil ; il vient à %1$d. Changer le gain dans Imagerie le change aussi ici.</string>
     <string name="imaging_gain_kept">Gardé pour toutes les images : la séquence, les flats, les bias et les darks le prennent aussi.</string>
     <string name="flats_gain_where">%1$s · Réglages › Caméra</string>
+    <string name="sequence_panels">Panneaux</string>
+    <string name="sequence_panels_alternating">En alternance, toutes les %1$d images</string>
+    <string name="sequence_panels_in_order">L'un après l'autre</string>
+    <string name="sequence_good_per_panel">%1$s s · %2$d bonnes par panneau</string>
+    <string name="sequence_panel_n">Panneau %1$d</string>
+    <string name="sequence_goal_tonight">Bonnes images de toutes les nuits. Cette nuit ≈ %1$d de plus, %2$d par panneau.</string>
+    <string name="sequence_goal_left">Bonnes images de toutes les nuits. Cette nuit ≈ %1$d de plus, %2$d par panneau ; il en restera environ %3$d pour une autre nuit.</string>
+    <string name="sequence_goal_reached">Chaque panneau a ses bonnes images.</string>
+    <string name="sequence_all_night">toute la nuit</string>
+    <string name="sequence_continues">%1$s ne finira pas cette nuit : il reprend une autre nuit là où il s'est arrêté.</string>
+    <string name="panels_title">Panneaux</string>
+    <string name="panels_line">Dans quel ordre les panneaux de la mosaïque sont pris.</string>
+    <string name="panels_in_order">L'un après l'autre</string>
+    <string name="panels_alternating">En alternance</string>
+    <string name="panels_why">Alterner répartit le ciel de chaque nuit (transparence, Lune, hauteur) sur tous les panneaux, pour qu'ils se raccordent quand vous les assemblez.</string>
+    <string name="panels_every">Changer de panneau toutes les</string>
+    <string name="panels_frames">images</string>
+    <string name="panels_cost">%1$d images de %2$s s ≈ %3$s sur chaque panneau. Chaque changement va au panneau suivant et le centre, environ %4$s : %5$d % de la nuit.</string>
+    <string name="panels_order_note">Il continue toujours avec le panneau le plus en retard, et saute ceux qui sont sous votre horizon jusqu'à ce qu'ils montent.</string>
+    <string name="exposures_good_count">Bonnes images par panneau</string>
+    <string name="exposures_in_all">≈ %1$s en tout</string>
+    <string name="exposures_good_note">Les images que l'historique écarte, comme sous les nuages, ne comptent pas. Le compte continue d'une nuit à l'autre : %1$s faites.</string>
+    <string name="exposures_count_from_zero">Maintenir pour repartir de zéro</string>
+    <string name="run_turn">image %1$d sur %2$d de son tour</string>
+    <string name="run_good_on_panel">bonnes sur le panneau %1$d</string>
+    <string name="run_change_panel">Passage au panneau %1$d</string>
+    <string name="run_in_frames">dans %1$d images · %2$s</string>
+    <string name="run_not_counted">ne compte pas</string>
+    <plurals name="exposures_nights">
+        <item quantity="one">environ %1$d nuit</item>
+        <item quantity="many">environ %1$d nuits</item>
+        <item quantity="other">environ %1$d nuits</item>
+    </plurals>
 </resources>

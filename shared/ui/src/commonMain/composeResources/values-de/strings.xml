@@ -1565,4 +1565,36 @@
     <string name="camera_gain_note">Je Profil; ab Werk %1$d. Wenn du den Gain unter Aufnahme änderst, ändert er sich auch hier.</string>
     <string name="imaging_gain_kept">Gilt für jede Aufnahme: Die Sequenz, die Flats, die Bias und die Darks nutzen ihn auch.</string>
     <string name="flats_gain_where">%1$s · Einstellungen › Kamera</string>
+    <string name="sequence_panels">Panels</string>
+    <string name="sequence_panels_alternating">Abwechselnd, alle %1$d Aufnahmen</string>
+    <string name="sequence_panels_in_order">Eins nach dem anderen</string>
+    <string name="sequence_good_per_panel">%1$s s · %2$d gute pro Panel</string>
+    <string name="sequence_panel_n">Panel %1$d</string>
+    <string name="sequence_goal_tonight">Gute Aufnahmen aller Nächte. Heute Nacht ≈ %1$d mehr, %2$d pro Panel.</string>
+    <string name="sequence_goal_left">Gute Aufnahmen aller Nächte. Heute Nacht ≈ %1$d mehr, %2$d pro Panel; etwa %3$d bleiben für eine andere Nacht.</string>
+    <string name="sequence_goal_reached">Jedes Panel hat seine guten Aufnahmen.</string>
+    <string name="sequence_all_night">die ganze Nacht</string>
+    <string name="sequence_continues">%1$s wird heute Nacht nicht fertig: es geht in einer anderen Nacht dort weiter, wo es aufgehört hat.</string>
+    <string name="panels_title">Panels</string>
+    <string name="panels_line">In welcher Reihenfolge die Panels des Mosaiks aufgenommen werden.</string>
+    <string name="panels_in_order">Eins nach dem anderen</string>
+    <string name="panels_alternating">Abwechselnd</string>
+    <string name="panels_why">Abwechseln verteilt den Himmel jeder Nacht (Durchsicht, Mond, Höhe) auf alle Panels, damit sie beim Zusammenfügen zueinander passen.</string>
+    <string name="panels_every">Panel wechseln alle</string>
+    <string name="panels_frames">Aufnahmen</string>
+    <string name="panels_cost">%1$d Aufnahmen zu %2$s s ≈ %3$s auf jedem Panel. Jeder Wechsel fährt zum nächsten Panel und zentriert es, etwa %4$s: %5$d % der Nacht.</string>
+    <string name="panels_order_note">Es geht immer mit dem Panel weiter, das am weitesten zurückliegt, und überspringt Panels unter deinem Horizont, bis sie aufgehen.</string>
+    <string name="exposures_good_count">Gute Aufnahmen pro Panel</string>
+    <string name="exposures_in_all">≈ %1$s insgesamt</string>
+    <string name="exposures_good_note">Aufnahmen, die der Verlauf verwirft, wie bei Wolken, zählen nicht. Die Zählung geht von Nacht zu Nacht weiter: %1$s geschafft.</string>
+    <string name="exposures_count_from_zero">Halten, um bei null zu beginnen</string>
+    <string name="run_turn">Aufnahme %1$d von %2$d seines Durchgangs</string>
+    <string name="run_good_on_panel">gute auf Panel %1$d</string>
+    <string name="run_change_panel">Wechsel auf Panel %1$d</string>
+    <string name="run_in_frames">in %1$d Aufnahmen · %2$s</string>
+    <string name="run_not_counted">zählt nicht</string>
+    <plurals name="exposures_nights">
+        <item quantity="one">etwa %1$d Nacht</item>
+        <item quantity="other">etwa %1$d Nächte</item>
+    </plurals>
 </resources>

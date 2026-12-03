@@ -1581,4 +1581,37 @@
     <string name="camera_gain_note">Per perfil; ve a %1$d. Canviar el guany a Imatge també el canvia aquí.</string>
     <string name="imaging_gain_kept">Es desa per a totes les preses: la seqüència, els flats, els bias i els darks també el fan servir.</string>
     <string name="flats_gain_where">%1$s · Configuració › Càmera</string>
+    <string name="sequence_panels">Panells</string>
+    <string name="sequence_panels_alternating">Alternant, cada %1$d preses</string>
+    <string name="sequence_panels_in_order">Un darrere l'altre</string>
+    <string name="sequence_good_per_panel">%1$s s · %2$d bones per panell</string>
+    <string name="sequence_panel_n">Panell %1$d</string>
+    <string name="sequence_goal_tonight">Preses bones de totes les nits. Aquesta nit ≈ %1$d més, %2$d per panell.</string>
+    <string name="sequence_goal_left">Preses bones de totes les nits. Aquesta nit ≈ %1$d més, %2$d per panell; en quedaran unes %3$d per a una altra nit.</string>
+    <string name="sequence_goal_reached">Tots els panells tenen les seves preses bones.</string>
+    <string name="sequence_all_night">tota la nit</string>
+    <string name="sequence_continues">%1$s no acabarà aquesta nit: continua una altra nit on ho va deixar.</string>
+    <string name="panels_title">Panells</string>
+    <string name="panels_line">En quin ordre es fan els panells del mosaic.</string>
+    <string name="panels_in_order">Un darrere l'altre</string>
+    <string name="panels_alternating">Alternant</string>
+    <string name="panels_why">Alternar reparteix el cel de cada nit (transparència, Lluna, alçada) entre tots els panells, perquè casin quan els ajuntis.</string>
+    <string name="panels_every">Canviar de panell cada</string>
+    <string name="panels_frames">preses</string>
+    <string name="panels_cost">%1$d preses de %2$s s ≈ %3$s a cada panell. Cada canvi va al panell següent i el centra, uns %4$s: un %5$d % de la nit.</string>
+    <string name="panels_order_note">Sempre continua amb el panell que va més endarrerit, i salta els que són sota el teu horitzó fins que pugin.</string>
+    <string name="exposures_good_count">Preses bones per panell</string>
+    <string name="exposures_in_all">≈ %1$s en total</string>
+    <string name="exposures_good_note">Les preses que l'historial descarta, com amb núvols, no compten. El compte continua d'una nit a l'altra: en portes %1$s.</string>
+    <string name="exposures_count_from_zero">Mantén per comptar des de zero</string>
+    <string name="run_turn">presa %1$d de %2$d del seu torn</string>
+    <string name="run_good_on_panel">bones al panell %1$d</string>
+    <string name="run_change_panel">Canvi al panell %1$d</string>
+    <string name="run_in_frames">d'aquí a %1$d preses · %2$s</string>
+    <string name="run_not_counted">no compta</string>
+    <plurals name="exposures_nights">
+        <item quantity="one">més o menys %1$d nit</item>
+        <item quantity="many">més o menys %1$d nits</item>
+        <item quantity="other">més o menys %1$d nits</item>
+    </plurals>
 </resources>

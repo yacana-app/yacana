@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,9 +25,14 @@ import androidx.compose.ui.unit.dp
 import app.yacana.domain.profile.DitherOptions
 import app.yacana.domain.profile.Pace
 import app.yacana.domain.sequence.Exposures
+import app.yacana.domain.sequence.GoalKey
 import app.yacana.domain.sequence.Target
 import app.yacana.domain.sequence.duration
+import app.yacana.domain.sequence.goalKey
 import app.yacana.domain.sequence.newTargetExposures
+import app.yacana.domain.sequence.panelName
+import app.yacana.ui.YacanaIcons
+import app.yacana.ui.design.HoldButton
 import app.yacana.ui.design.NumberEntry
 import app.yacana.ui.equipment.decimalComma
 import app.yacana.ui.imaging.clockTime
@@ -34,10 +40,15 @@ import app.yacana.ui.imaging.formatSeconds
 import app.yacana.ui.night.hoursAndMinutes
 import app.yacana.ui.resources.Res
 import app.yacana.ui.resources.exposures_count
+import app.yacana.ui.resources.exposures_count_from_zero
 import app.yacana.ui.resources.exposures_each_panel
 import app.yacana.ui.resources.exposures_ends
 import app.yacana.ui.resources.exposures_filter
+import app.yacana.ui.resources.exposures_good_count
+import app.yacana.ui.resources.exposures_good_note
+import app.yacana.ui.resources.exposures_in_all
 import app.yacana.ui.resources.exposures_late
+import app.yacana.ui.resources.exposures_nights
 import app.yacana.ui.resources.exposures_remove
 import app.yacana.ui.resources.exposures_time
 import app.yacana.ui.resources.exposures_title
@@ -46,7 +57,9 @@ import app.yacana.ui.resources.imaging_exposure_range
 import app.yacana.ui.resources.number_delete
 import app.yacana.ui.resources.save
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.ceil
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -78,6 +91,8 @@ internal fun ExposuresSheet(
     zone: TimeZone,
     onSave: (List<Exposures>) -> Unit,
     onRemove: (() -> Unit)?,
+    good: (GoalKey) -> Int = { 0 },
+    onCountFromZero: (() -> Unit)? = null,
 ) {
     val comma = decimalComma()
     val first = target.exposures.getOrNull(row) ?: target.exposures.lastOrNull() ?: newTargetExposures(filters).single()
@@ -152,22 +167,35 @@ internal fun ExposuresSheet(
         }
         return
     }
-    Label(stringResource(Res.string.exposures_count))
+    // A mosaic that alternates: the number is each panel's goal of good frames, over as many nights as it takes.
+    val alternates = target.alternates
+    Label(stringResource(if (alternates) Res.string.exposures_good_count else Res.string.exposures_count))
     var typed by remember { mutableStateOf(count) }
     val taking = target.copy(exposures = rows(typed)).duration(dither, pace)
     val end = start?.plus(taking)
     val these = first.copy(exposureSeconds = seconds, count = typed).duration(dither, pace) * target.panels.size.coerceAtLeast(1)
+    val night = if (start != null && dawn != null && dawn > start) dawn - start else null
     val hint =
-        listOfNotNull(
-            "≈ ${shortDuration(these)}",
-            end?.let {
-                if (dawn != null && it > dawn) {
-                    stringResource(Res.string.exposures_late, clockTime(it, zone))
-                } else {
-                    stringResource(Res.string.exposures_ends, clockTime(it, zone))
-                }
-            },
-        ).joinToString("\n")
+        if (alternates) {
+            listOfNotNull(
+                stringResource(Res.string.exposures_in_all, shortDuration(these)),
+                night?.let { length ->
+                    val nights = ceil(these / length).toInt().coerceAtLeast(1)
+                    pluralStringResource(Res.plurals.exposures_nights, nights, nights)
+                },
+            ).joinToString("\n")
+        } else {
+            listOfNotNull(
+                "≈ ${shortDuration(these)}",
+                end?.let {
+                    if (dawn != null && it > dawn) {
+                        stringResource(Res.string.exposures_late, clockTime(it, zone))
+                    } else {
+                        stringResource(Res.string.exposures_ends, clockTime(it, zone))
+                    }
+                },
+            ).joinToString("\n")
+        }
     NumberEntry(
         initial = count.toString(),
         unit = "",
@@ -182,6 +210,24 @@ internal fun ExposuresSheet(
         },
         onChange = { typed = it?.toInt()?.takeIf { frames -> frames in 1..MAX_FRAMES } ?: count },
     )
+    if (alternates) {
+        val done = target.panels.joinToString(" · ") { panel -> good(first.goalKey(target.panelName(panel))).toString() }
+        Text(
+            stringResource(Res.string.exposures_good_note, done),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        onCountFromZero?.let { reset ->
+            HoldButton(
+                stringResource(Res.string.exposures_count_from_zero),
+                null,
+                reset,
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                icon = YacanaIcons.Stop,
+                danger = true,
+            )
+        }
+    }
     onRemove?.let { remove ->
         TextButton(onClick = remove, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.exposures_remove), color = MaterialTheme.colorScheme.error)
@@ -194,7 +240,7 @@ private fun Label(text: String) =
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** "1 h 40 min", or "12 min" under an hour. */
-private fun shortDuration(duration: Duration): String =
+internal fun shortDuration(duration: Duration): String =
     if (duration.inWholeMinutes < MINUTES_PER_HOUR) "${duration.inWholeMinutes} min" else hoursAndMinutes(duration)
 
 private const val MINUTES_PER_HOUR = 60

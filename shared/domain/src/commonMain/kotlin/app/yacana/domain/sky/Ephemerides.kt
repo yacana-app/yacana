@@ -113,6 +113,9 @@ object Ephemerides {
     /** The altitude of [target], in J2000, above the site's horizon without refraction, in degrees. */
     fun altitude(target: SkyPosition, at: Instant, site: Location): Double = point(target, at, site).altitudeDeg
 
+    /** Where [target], in J2000, is over the site's horizon at [at], without refraction: its altitude and azimuth. */
+    fun place(target: SkyPosition, at: Instant, site: Location): TrackPoint = point(target, at, site)
+
     /**
      * [target]'s altitude through the night, from sunset to sunrise every [step]; the whole day
      * from noon to noon if the Sun does not set or rise.

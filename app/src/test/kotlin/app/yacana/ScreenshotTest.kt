@@ -78,6 +78,8 @@ import app.yacana.domain.profile.StackingOptions
 import app.yacana.domain.sequence.Block
 import app.yacana.domain.sequence.Condition
 import app.yacana.domain.sequence.Exposures
+import app.yacana.domain.sequence.MosaicProgress
+import app.yacana.domain.sequence.PANEL_TURN
 import app.yacana.domain.sequence.RunStatus
 import app.yacana.domain.sequence.SavedSequences
 import app.yacana.domain.sequence.Sequence
@@ -87,6 +89,7 @@ import app.yacana.domain.sequence.Target
 import app.yacana.domain.sequence.Targets
 import app.yacana.domain.sequence.Trigger
 import app.yacana.domain.sequence.areas
+import app.yacana.domain.sequence.goalKey
 import app.yacana.domain.sequence.tonight
 import app.yacana.domain.session.GuardState
 import app.yacana.domain.session.JournalLines
@@ -294,6 +297,8 @@ class ScreenshotTest(private val case: Case) {
         val atlasFilters: AtlasFilters? = null,
         /** Three panels of a 2 × 2 mosaic of M 31 stacked, the third growing, as "Imaging · live stacking, a mosaic". */
         val mosaic: Boolean = false,
+        /** M 31's mosaic alternating every 20 frames, 300 good of IR per panel, with 120 and 112 from earlier nights. */
+        val alternating: Boolean = false,
     )
 
     /** A scene in a theme and an orientation; with a [language], its texts are checked instead (see [cases]). */
@@ -364,7 +369,14 @@ class ScreenshotTest(private val case: Case) {
                 framed = scene.framed,
                 advanced = scene.advanced,
                 locationAllowed = scene.locationAllowed,
-            ).copy(journal = JournalLines { scene.journal })
+            ).copy(
+                journal = JournalLines { scene.journal },
+                mosaicProgress = if (scene.alternating) alternatingProgress() else MosaicProgress(),
+            )
+        if (scene.alternating) {
+            services.targets.setExposures(0, listOf(ALTERNATING_LIGHTS.copy(ditherEvery = 3)))
+            services.targets.setTurn(0, PANEL_TURN)
+        }
         scene.atlasFilters?.let(services.skyBrowsing::filter)
         if (scene.captured) capture(scene, equipment, services)
         if (scene.history) historyNight().forEach(services.capture.history::add)
@@ -467,12 +479,31 @@ class ScreenshotTest(private val case: Case) {
                         val m31 = tonightTargets().first().copy(exposures = listOf(lights))
                         val m33 = tonightTargets().last().copy(exposures = listOf(lights.copy(count = 150)))
                         val run =
-                            SequenceRun(
-                                tonight(listOf(m31, m33), null, focuser = true, listOf(Trigger.AutofocusAfterTime(150.0))),
-                                RunStatus.Running,
-                                listOf(1, 0, 1),
-                                mapOf(listOf(1, 0, 1) to 34),
-                            )
+                            if (scene.alternating) {
+                                // M 31 alternating: its second panel, 8 frames into its turn of 20; 128 and 130 good of 300.
+                                val alternating = tonightTargets().first().copy(
+                                    exposures = listOf(ALTERNATING_LIGHTS.copy(gain = 200)),
+                                    turn = PANEL_TURN,
+                                )
+                                SequenceRun(
+                                    tonight(listOf(alternating), null, focuser = true, listOf(Trigger.AutofocusAfterTime(150.0))),
+                                    RunStatus.Running,
+                                    listOf(1, 1, 1),
+                                    mapOf(listOf(1, 1, 1) to 8),
+                                    goals = mapOf(
+                                        ALTERNATING_LIGHTS.goalKey("M 31 Panel 1") to 128,
+                                        ALTERNATING_LIGHTS.goalKey("M 31 Panel 2") to 130,
+                                    ),
+                                    dawn = Ephemerides.night(LocalDate(2026, 10, 4), Location(40.4, -3.7, 650.0)).astronomicalDawn,
+                                )
+                            } else {
+                                SequenceRun(
+                                    tonight(listOf(m31, m33), null, focuser = true, listOf(Trigger.AutofocusAfterTime(150.0))),
+                                    RunStatus.Running,
+                                    listOf(1, 0, 1),
+                                    mapOf(listOf(1, 0, 1) to 34),
+                                )
+                            }
                         // Between the history's frames 24 and 25, so its line shows the mark; the next one in 30 min.
                         val focusedAt = Instant.parse("2026-10-04T20:30:30Z")
                         val focused =
@@ -816,6 +847,8 @@ class ScreenshotTest(private val case: Case) {
                     // As "Night · sequence running".
                     Scene("night_running", running = true),
                     Scene("night_running_stack", running = true, stacked = true),
+                    // As "Night · running, alternating": M 31's second panel in its turn, both panels' good frames.
+                    Scene("night_running_alternating", running = true, alternating = true),
                     // As "Night · summary".
                     Scene("night_summary", summary = true),
                     // The session bar, as under "Sequence · simple editor".
@@ -969,6 +1002,41 @@ class ScreenshotTest(private val case: Case) {
                         connected = true,
                         site = Location(37.2236, -2.5463, 2168.0),
                         click = "IR · 60 s × 45 per panel",
+                    ),
+                    // As "Sequence · tonight, mosaic alternating": M 31's panels in turns, their good frames of every night.
+                    Scene(
+                        "sequence_alternating",
+                        section = Section.Sequence,
+                        screens = listOf(Screen.SequenceTonight),
+                        framed = true,
+                        profile = true,
+                        connected = true,
+                        site = Location(37.2236, -2.5463, 2168.0),
+                        alternating = true,
+                    ),
+                    // As "Sequence · tonight, sheet «Panels»": alternating every 20 frames.
+                    Scene(
+                        "sequence_panels",
+                        section = Section.Sequence,
+                        screens = listOf(Screen.SequenceTonight),
+                        framed = true,
+                        profile = true,
+                        connected = true,
+                        site = Location(37.2236, -2.5463, 2168.0),
+                        alternating = true,
+                        click = "Panels",
+                    ),
+                    // As "Sequence · tonight, sheet «Exposures»" of a mosaic alternating: the goal of good frames per panel.
+                    Scene(
+                        "sequence_exposures_alternating",
+                        section = Section.Sequence,
+                        screens = listOf(Screen.SequenceTonight),
+                        framed = true,
+                        profile = true,
+                        connected = true,
+                        site = Location(37.2236, -2.5463, 2168.0),
+                        alternating = true,
+                        click = "IR · 60 s · 300 good per panel",
                     ),
                     Scene("imaging_frame", section = Section.Imaging, profile = true, connected = true, captured = true),
                     // As "Imaging · live stacking", "Imaging · stack" and the options with the stack on.
@@ -1312,4 +1380,34 @@ private fun mosaicPanel(index: Int): MosaicPanel {
     val sky = FrameSky.of(solution, 2160, 3840)!!
     val panels = MOSAIC_OFFSETS.map { (dx, dy) -> sky.at(1080 + dx, 1920 + dy) }
     return MosaicPanel("M 31", centre, panels, index, solution.copy(centre = panels[index]))
+}
+
+/** The lights of M 31's mosaic alternating, as its scenes take them: 300 good of 60 s through IR per panel. */
+private val ALTERNATING_LIGHTS = Exposures(count = 300, exposureSeconds = 60.0, filter = "IR")
+
+/** M 31's two panels with 120 and 112 good frames of [ALTERNATING_LIGHTS] from earlier nights. */
+private fun alternatingProgress() = MosaicProgress().apply {
+    val earlier = listOf("M 31 Panel 1" to 120, "M 31 Panel 2" to 112)
+    follow(earlier.map { (panel, _) -> ALTERNATING_LIGHTS.goalKey(panel) })
+    update(
+        earlier.flatMap { (panel, good) ->
+            List(good) { number ->
+                HistoryFrame(
+                    number,
+                    TEST_NOW,
+                    FrameType.Light,
+                    "IR",
+                    60.0,
+                    80,
+                    1,
+                    2.1,
+                    400,
+                    1000.0,
+                    20.0,
+                    "$panel/$number.fits",
+                    target = panel,
+                )
+            }
+        },
+    )
 }

@@ -62,6 +62,7 @@ import app.yacana.ui.imaging.toImageBitmap
 import app.yacana.ui.resources.Res
 import app.yacana.ui.resources.run_alt
 import app.yacana.ui.resources.run_change
+import app.yacana.ui.resources.run_change_panel
 import app.yacana.ui.resources.run_dawn
 import app.yacana.ui.resources.run_discarded
 import app.yacana.ui.resources.run_downloading
@@ -73,10 +74,12 @@ import app.yacana.ui.resources.run_gain
 import app.yacana.ui.resources.run_good
 import app.yacana.ui.resources.run_hfr_stars
 import app.yacana.ui.resources.run_in
+import app.yacana.ui.resources.run_in_frames
 import app.yacana.ui.resources.run_last
 import app.yacana.ui.resources.run_last_short
 import app.yacana.ui.resources.run_next
 import app.yacana.ui.resources.run_next_autofocus
+import app.yacana.ui.resources.run_not_counted
 import app.yacana.ui.resources.run_panel
 import app.yacana.ui.resources.run_park
 import app.yacana.ui.resources.run_pause
@@ -97,7 +100,13 @@ import kotlin.time.Instant
 
 /** The last light: its thumbnail, whether it was kept, its HFR and stars, and the HFR of the last ones with the last autofocus. */
 @Composable
-internal fun LastFrameCard(frames: List<HistoryFrame>, autofocus: AutofocusResult?, stack: StackCard? = null, onStack: () -> Unit = {}) {
+internal fun LastFrameCard(
+    frames: List<HistoryFrame>,
+    autofocus: AutofocusResult?,
+    stack: StackCard? = null,
+    onStack: () -> Unit = {},
+    counting: Boolean = false,
+) {
     val lights = frames.filter { it.type == FrameType.Light }
     val last = lights.lastOrNull() ?: return
     SectionCard(onClick = if (stack != null) onStack else null) {
@@ -142,7 +151,10 @@ internal fun LastFrameCard(frames: List<HistoryFrame>, autofocus: AutofocusResul
                         modifier = Modifier.padding(start = 4.dp),
                     )
                 }
-                Muted(stringResource(Res.string.run_hfr_stars, formatDecimal(last.hfr, 1, decimalComma()), last.stars))
+                val stars = stringResource(Res.string.run_hfr_stars, formatDecimal(last.hfr, 1, decimalComma()), last.stars)
+                // In a mosaic that alternates, a discarded frame does not count towards its panel's goal.
+                val counted = if (counting && last.discarded != null) " · ${stringResource(Res.string.run_not_counted)}" else ""
+                Muted(stars + counted)
                 HfrLine(lights.takeLast(SPARK_FRAMES), autofocus?.at)
             }
         }
@@ -235,10 +247,23 @@ private fun HfrLine(lights: List<HistoryFrame>, autofocus: Instant?) {
 internal fun NextCard(run: SequenceRun, overview: RunOverview, autofocus: AutofocusResult?, now: Instant, zone: TimeZone) {
     val every = run.sequence.root.triggers.filterIsInstance<Trigger.AutofocusAfterTime>().firstOrNull()
     val focusAt = every?.let { trigger -> autofocus?.at?.plus(trigger.minutes.minutes) }
-    if (focusAt == null && overview.next == null && overview.park == null) return
+    val turn = overview.turn
+    val change = turn?.nextPanel
+    if (listOf(focusAt, overview.next, overview.park, change).all { it == null }) return
     SectionCard {
         Muted(stringResource(Res.string.run_next))
         Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (turn != null && change != null) {
+                NextLine(
+                    YacanaIcons.Target,
+                    stringResource(Res.string.run_change_panel, change),
+                    stringResource(
+                        Res.string.run_in_frames,
+                        (turn.frames - turn.frame + 1).coerceAtLeast(0),
+                        "${turn.nextIn.inWholeMinutes} min",
+                    ),
+                )
+            }
             focusAt?.let {
                 val minutes = (it - now).inWholeMinutes.coerceAtLeast(0)
                 NextLine(

@@ -39,6 +39,7 @@ import app.yacana.domain.imaging.HistoryFrame
 import app.yacana.domain.profile.DitherOptions
 import app.yacana.domain.profile.Location
 import app.yacana.domain.profile.Pace
+import app.yacana.domain.sequence.PanelGoal
 import app.yacana.domain.sequence.RunOverview
 import app.yacana.domain.sequence.RunStatus
 import app.yacana.domain.sequence.SequenceRun
@@ -65,6 +66,7 @@ import app.yacana.ui.resources.run_filter
 import app.yacana.ui.resources.run_frame
 import app.yacana.ui.resources.run_gain
 import app.yacana.ui.resources.run_good
+import app.yacana.ui.resources.run_good_on_panel
 import app.yacana.ui.resources.run_hfr_stars
 import app.yacana.ui.resources.run_in
 import app.yacana.ui.resources.run_last
@@ -76,6 +78,8 @@ import app.yacana.ui.resources.run_pause
 import app.yacana.ui.resources.run_paused
 import app.yacana.ui.resources.run_progress
 import app.yacana.ui.resources.run_resume
+import app.yacana.ui.resources.run_turn
+import app.yacana.ui.resources.sequence_panel_n
 import app.yacana.ui.resources.sequence_stop
 import app.yacana.ui.sequence.step
 import app.yacana.ui.sequence.stepText
@@ -111,7 +115,7 @@ fun RunningNight(
     TargetCard(overview, site, now)
     FrameCard(run, overview, activity, now)
     ProgressCard(overview, dawn, zone)
-    LastFrameCard(frames, autofocus, stack, onStack)
+    LastFrameCard(frames, autofocus, stack, onStack, counting = overview.turn != null)
     NextCard(run, overview, autofocus, now, zone)
 }
 
@@ -163,6 +167,7 @@ internal fun TargetCard(overview: RunOverview, site: Location?, now: Instant) {
         val parts =
             listOfNotNull(
                 overview.panel?.let { stringResource(Res.string.run_panel, it, overview.panels) },
+                overview.turn?.let { stringResource(Res.string.run_turn, it.frame, it.frames) },
                 overview.exposures?.filter?.let { stringResource(Res.string.run_filter, it) },
             )
         if (parts.isNotEmpty()) Muted(parts.joinToString(" · "))
@@ -192,7 +197,20 @@ internal fun FrameCard(run: SequenceRun, overview: RunOverview, activity: Captur
                         else -> null
                     }
                 doing?.let { Muted(it) }
-                if (exposures != null) {
+                val turn = overview.turn
+                if (exposures != null && turn != null) {
+                    // A mosaic that alternates counts the panel's good frames of every night.
+                    Text(
+                        stringResource(Res.string.run_frame, (turn.good + 1).coerceAtMost(turn.goal), turn.goal),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    val settings =
+                        listOfNotNull(
+                            overview.panel?.let { stringResource(Res.string.run_good_on_panel, it) },
+                            exposures.gain?.let { stringResource(Res.string.run_gain, it) },
+                        )
+                    if (settings.isNotEmpty()) Muted(settings.joinToString(" · "))
+                } else if (exposures != null) {
                     Text(
                         stringResource(Res.string.run_frame, overview.frame, exposures.count),
                         style = MaterialTheme.typography.headlineSmall,
@@ -226,7 +244,24 @@ internal fun ProgressCard(overview: RunOverview, dawn: Instant?, zone: TimeZone)
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             drawStopIndicator = {},
         )
+        overview.turn?.panels?.forEach { panel -> PanelLine(panel) }
         if (dawn != null) IconLine(YacanaIcons.Sunrise, stringResource(Res.string.run_dawn, clockTime(dawn, zone)))
+    }
+}
+
+/** A panel of a mosaic that alternates: its good frames of every night against its goal. */
+@Composable
+private fun PanelLine(panel: PanelGoal) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Muted(stringResource(Res.string.sequence_panel_n, panel.number))
+        LinearProgressIndicator(
+            progress = { if (panel.goal > 0) panel.good.toFloat() / panel.goal else 0f },
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp).height(4.dp),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            drawStopIndicator = {},
+        )
+        Text("${panel.good}/${panel.goal}", style = MaterialTheme.typography.bodySmall)
     }
 }
 

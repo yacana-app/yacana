@@ -1580,4 +1580,37 @@
     <string name="camera_gain_note">Per profilo; arriva a %1$d. Cambiare il guadagno in Ripresa lo cambia anche qui.</string>
     <string name="imaging_gain_kept">Tenuto per ogni posa: anche la sequenza, i flat, i bias e i dark lo usano.</string>
     <string name="flats_gain_where">%1$s · Impostazioni › Camera</string>
+    <string name="sequence_panels">Pannelli</string>
+    <string name="sequence_panels_alternating">Alternando, ogni %1$d pose</string>
+    <string name="sequence_panels_in_order">Uno dopo l'altro</string>
+    <string name="sequence_good_per_panel">%1$s s · %2$d buone per pannello</string>
+    <string name="sequence_panel_n">Pannello %1$d</string>
+    <string name="sequence_goal_tonight">Pose buone di tutte le notti. Stanotte ≈ %1$d in più, %2$d per pannello.</string>
+    <string name="sequence_goal_left">Pose buone di tutte le notti. Stanotte ≈ %1$d in più, %2$d per pannello; ne resteranno circa %3$d per un'altra notte.</string>
+    <string name="sequence_goal_reached">Ogni pannello ha le sue pose buone.</string>
+    <string name="sequence_all_night">tutta la notte</string>
+    <string name="sequence_continues">%1$s non finirà stanotte: continua un'altra notte da dove si è fermato.</string>
+    <string name="panels_title">Pannelli</string>
+    <string name="panels_line">In che ordine si fanno i pannelli del mosaico.</string>
+    <string name="panels_in_order">Uno dopo l'altro</string>
+    <string name="panels_alternating">Alternando</string>
+    <string name="panels_why">Alternare distribuisce il cielo di ogni notte (trasparenza, Luna, altezza) su tutti i pannelli, così combaciano quando li unisci.</string>
+    <string name="panels_every">Cambia pannello ogni</string>
+    <string name="panels_frames">pose</string>
+    <string name="panels_cost">%1$d pose da %2$s s ≈ %3$s su ogni pannello. Ogni cambio va al pannello successivo e lo centra, circa %4$s: il %5$d % della notte.</string>
+    <string name="panels_order_note">Continua sempre con il pannello più indietro, e salta quelli sotto il tuo orizzonte finché non salgono.</string>
+    <string name="exposures_good_count">Pose buone per pannello</string>
+    <string name="exposures_in_all">≈ %1$s in tutto</string>
+    <string name="exposures_good_note">Le pose che la cronologia scarta, come con le nuvole, non contano. Il conteggio continua da una notte all'altra: %1$s fatte.</string>
+    <string name="exposures_count_from_zero">Tieni premuto per ripartire da zero</string>
+    <string name="run_turn">posa %1$d di %2$d del suo turno</string>
+    <string name="run_good_on_panel">buone nel pannello %1$d</string>
+    <string name="run_change_panel">Cambio al pannello %1$d</string>
+    <string name="run_in_frames">tra %1$d pose · %2$s</string>
+    <string name="run_not_counted">non conta</string>
+    <plurals name="exposures_nights">
+        <item quantity="one">circa %1$d notte</item>
+        <item quantity="many">circa %1$d notti</item>
+        <item quantity="other">circa %1$d notti</item>
+    </plurals>
 </resources>

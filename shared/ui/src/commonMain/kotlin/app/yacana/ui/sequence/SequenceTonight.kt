@@ -31,7 +31,9 @@ import app.yacana.domain.imaging.FrameType
 import app.yacana.domain.profile.DitherOptions
 import app.yacana.domain.sequence.Block
 import app.yacana.domain.sequence.DarkRules
+import app.yacana.domain.sequence.GoalKey
 import app.yacana.domain.sequence.HeaterRule
+import app.yacana.domain.sequence.MosaicProgress
 import app.yacana.domain.sequence.NightPlan
 import app.yacana.domain.sequence.RunStatus
 import app.yacana.domain.sequence.SavedSequences
@@ -42,6 +44,7 @@ import app.yacana.domain.sequence.Target
 import app.yacana.domain.sequence.Targets
 import app.yacana.domain.sequence.Trigger
 import app.yacana.domain.sequence.dewHeater
+import app.yacana.domain.sequence.panelName
 import app.yacana.domain.sequence.tonight
 import app.yacana.domain.sky.Ephemerides
 import app.yacana.ui.Section
@@ -95,6 +98,7 @@ fun SequenceTonight(
     open: (Screen) -> Unit,
     saved: SavedSequences,
     menuOpen: Boolean = false,
+    mosaicProgress: MosaicProgress = MosaicProgress(),
     onMenuClose: () -> Unit = {},
 ) {
     val list by targets.targets.collectAsState()
@@ -116,6 +120,9 @@ fun SequenceTonight(
     val night = remember(site, minute) { site?.let { planNight(now, zone(), it) } }
     val dither = profile?.options?.dither ?: DitherOptions()
     val triggers by targets.triggers.collectAsState()
+    // The good frames of every night of the mosaics that alternate: the night's, as the history judges them, too.
+    val goals by mosaicProgress.good.collectAsState()
+    val good = { key: GoalKey -> current?.goals?.get(key) ?: goals[key] ?: 0 }
     val plan = NightPlan.of(
         list,
         now,
@@ -124,6 +131,7 @@ fun SequenceTonight(
         dither,
         profile.pace(),
         profile.foreseeing(triggers),
+        good,
     )
     val darks by targets.darks.collectAsState()
     val advanced by targets.advanced.collectAsState()
@@ -141,6 +149,7 @@ fun SequenceTonight(
     var ditherOpen by remember { mutableStateOf(false) }
     var heaterOpen by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var panelsOf by remember { mutableStateOf<Int?>(null) }
     var savedAs by remember { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize()) {
@@ -175,6 +184,8 @@ fun SequenceTonight(
                         done = { row -> shown?.done(index, row) ?: 0 },
                         onEdit = if (running) null else ({ row -> editing = index to row }),
                         onRemove = if (running) null else ({ targets.remove(index) }),
+                        good = good,
+                        onPanels = if (running) null else ({ panelsOf = index }),
                     )
                 }
                 if (list.isNotEmpty()) {
@@ -249,6 +260,17 @@ fun SequenceTonight(
         }
     }
 
+    panelsOf?.let { index ->
+        val target = list.getOrNull(index) ?: return@let
+        val close = { panelsOf = null }
+        BottomSheet(close) {
+            PanelsSheet(target, dither, profile.pace()) { turn ->
+                targets.setTurn(index, turn)
+                close()
+            }
+        }
+    }
+
     editing?.let { (index, row) ->
         val target = list.getOrNull(index) ?: return@let
         val close = { editing = null }
@@ -262,6 +284,13 @@ fun SequenceTonight(
                 plan.targets.getOrNull(index)?.start,
                 plan.dawn,
                 zone(),
+                good = good,
+                onCountFromZero =
+                if (target.alternates) {
+                    { mosaicProgress.reset(target.panels.map { target.panelName(it) }) }
+                } else {
+                    null
+                },
                 onSave = { exposures ->
                     targets.setExposures(index, exposures)
                     close()

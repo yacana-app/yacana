@@ -28,7 +28,9 @@ data class TargetPanel(val number: Int, val raHours: Double, val decDeg: Double,
 
 /**
  * A target as framed: its name, the framing's centre and rotation, exactly as sent, and
- * its panels, one for a single field; and the [exposures] each panel takes, in order.
+ * its panels, one for a single field; and the [exposures] each panel takes, in order. A mosaic
+ * with a [turn] alternates its panels, that many light frames at a time, and its exposures' counts
+ * are goals of good frames over every night; with none, it takes one panel after another.
  */
 @Serializable
 data class Target(
@@ -38,8 +40,12 @@ data class Target(
     val rotationDeg: Double,
     val panels: List<TargetPanel>,
     val exposures: List<Exposures> = emptyList(),
+    val turn: Int = 0,
 ) {
     val position: SkyPosition get() = SkyPosition(raHours, decDeg)
+
+    /** Whether it is a mosaic taking its panels in turns. */
+    val alternates: Boolean get() = turn > 0 && panels.size > 1
 
     companion object {
         fun of(name: String, framing: Framing, exposures: List<Exposures> = emptyList()) = Target(
@@ -60,6 +66,13 @@ const val NEW_TARGET_SECONDS = 60.0
 
 /** A new target's lights dither after every so many frames. */
 const val DITHER_EVERY = 3
+
+/**
+ * How many light frames a mosaic takes on a panel before going on to the next, when it starts
+ * alternating: 10 to 20 minutes with 30 to 60 s frames, long enough that going to a panel and
+ * centring it costs little, short enough that the panels share the night.
+ */
+const val PANEL_TURN = 20
 
 /**
  * A new target's frames: an hour of 60 s through the first of [filters] that lets the light in,
@@ -190,6 +203,21 @@ class Targets(private val file: Path? = null) {
     /** The target at [index] takes [exposures], every panel. */
     fun setExposures(index: Int, exposures: List<Exposures>) =
         change { it.copy(targets = it.targets.mapIndexed { i, target -> if (i == index) target.copy(exposures = exposures) else target }) }
+
+    /** The mosaic at [index] takes its panels in turns of [turn] light frames; 0, one after another. */
+    fun setTurn(index: Int, turn: Int) = change {
+        it.copy(
+            targets = it.targets.mapIndexed { i, target ->
+                if (i ==
+                    index
+                ) {
+                    target.copy(turn = turn.coerceAtLeast(0))
+                } else {
+                    target
+                }
+            },
+        )
+    }
 
     /** Autofocus runs when any of [triggers] fires. */
     fun setTriggers(triggers: List<Trigger>) = change { it.copy(triggers = triggers) }

@@ -1580,4 +1580,37 @@
     <string name="camera_gain_note">Por perfil; vén en %1$d. Cambiar a ganancia en Imaxe cámbiaa tamén aquí.</string>
     <string name="imaging_gain_kept">Gárdase para todas as tomas: a secuencia, os flats, os bias e os darks tamén a usan.</string>
     <string name="flats_gain_where">%1$s · Axustes › Cámara</string>
+    <string name="sequence_panels">Paneis</string>
+    <string name="sequence_panels_alternating">Alternando, cada %1$d tomas</string>
+    <string name="sequence_panels_in_order">Un tras outro</string>
+    <string name="sequence_good_per_panel">%1$s s · %2$d boas por panel</string>
+    <string name="sequence_panel_n">Panel %1$d</string>
+    <string name="sequence_goal_tonight">Tomas boas de todas as noites. Esta noite ≈ %1$d máis, %2$d por panel.</string>
+    <string name="sequence_goal_left">Tomas boas de todas as noites. Esta noite ≈ %1$d máis, %2$d por panel; quedarán unhas %3$d para outra noite.</string>
+    <string name="sequence_goal_reached">Todos os paneis teñen as súas tomas boas.</string>
+    <string name="sequence_all_night">toda a noite</string>
+    <string name="sequence_continues">%1$s non rematará esta noite: segue outra noite onde o deixou.</string>
+    <string name="panels_title">Paneis</string>
+    <string name="panels_line">En que orde se fan os paneis do mosaico.</string>
+    <string name="panels_in_order">Un tras outro</string>
+    <string name="panels_alternating">Alternando</string>
+    <string name="panels_why">Alternar reparte o ceo de cada noite (transparencia, Lúa, altura) entre todos os paneis, para que casen ao unilos.</string>
+    <string name="panels_every">Cambiar de panel cada</string>
+    <string name="panels_frames">tomas</string>
+    <string name="panels_cost">%1$d tomas de %2$s s ≈ %3$s en cada panel. Cada cambio vai ao seguinte panel e céntrao, uns %4$s: un %5$d % da noite.</string>
+    <string name="panels_order_note">Sempre segue co panel que vai máis atrasado, e salta os que estean baixo o teu horizonte ata que suban.</string>
+    <string name="exposures_good_count">Tomas boas por panel</string>
+    <string name="exposures_in_all">≈ %1$s en total</string>
+    <string name="exposures_good_note">As tomas que o historial descarta, como con nubes, non contan. A conta segue dunha noite a outra: levas %1$s.</string>
+    <string name="exposures_count_from_zero">Mantén para contar desde cero</string>
+    <string name="run_turn">toma %1$d de %2$d da súa quenda</string>
+    <string name="run_good_on_panel">boas no panel %1$d</string>
+    <string name="run_change_panel">Cambio ao panel %1$d</string>
+    <string name="run_in_frames">dentro de %1$d tomas · %2$s</string>
+    <string name="run_not_counted">non conta</string>
+    <plurals name="exposures_nights">
+        <item quantity="one">máis ou menos %1$d noite</item>
+        <item quantity="many">máis ou menos %1$d noites</item>
+        <item quantity="other">máis ou menos %1$d noites</item>
+    </plurals>
 </resources>

@@ -30,7 +30,27 @@ data class RunOverview(
     val end: Instant,
     val next: Pair<String, Instant>?,
     val park: Instant?,
+    /** In a mosaic that alternates, its turn and its panels' good frames; null otherwise. */
+    val turn: TurnOverview? = null,
 )
+
+/**
+ * A mosaic's turn at a glance: the [frame] of the [frames] of the turn in progress; the panel's
+ * [good] frames of these exposures over every night, of their [goal]; each panel's good frames of
+ * all its goals; and the panel it will most likely go on to, [nextPanel], in [nextIn].
+ */
+data class TurnOverview(
+    val frame: Int,
+    val frames: Int,
+    val good: Int,
+    val goal: Int,
+    val panels: List<PanelGoal>,
+    val nextPanel: Int?,
+    val nextIn: Duration,
+)
+
+/** A panel's good frames over every night, of its goal, by its [number] in the mosaic. */
+data class PanelGoal(val number: Int, val good: Int, val goal: Int)
 
 /**
  * This run at a glance [now], with the profile's [dither]: each step as long as tonight measured
@@ -50,7 +70,7 @@ fun SequenceRun.overview(now: Instant, dither: DitherOptions, pace: Pace = Pace(
     // A panel's block sits in its mosaic's, which keeps the mosaic's own centre.
     val mosaic = chain.getOrNull(depth - 1)?.takeIf { depth >= 1 && it.target != null }
     val exposures = item as? Exposures
-    val time = Times(this, dither, measuredOr(pace))
+    val time = Times(this, dither, measuredOr(pace), now)
     val span = time.visit(sequence.root, emptyList(), Duration.ZERO, inTarget = false, triggers = emptyList())
     return RunOverview(
         name = (mosaic ?: field)?.name,
@@ -59,10 +79,46 @@ fun SequenceRun.overview(now: Instant, dither: DitherOptions, pace: Pace = Pace(
         panels = mosaic?.items?.count { it is Block } ?: 1,
         exposures = exposures,
         frame = exposures?.let { ((done[current] ?: 0) + 1).coerceAtMost(it.count) } ?: 0,
+        turn = turnOverview(mosaic, field, exposures, depth, dither, measuredOr(pace)),
         progress = if (span.total > Duration.ZERO) 1 - span.left / span.total else 0.0,
         end = now + span.left,
         next = time.next?.let { (name, after) -> name to now + after },
         park = time.park?.let { now + it },
+    )
+}
+
+/** The turn of the [mosaic] on its panel [field], taking [exposures], whose block is at depth [depth]; null unless it alternates. */
+private fun SequenceRun.turnOverview(
+    mosaic: Block?,
+    field: Block?,
+    exposures: Exposures?,
+    depth: Int,
+    dither: DitherOptions,
+    pace: Pace,
+): TurnOverview? {
+    if (mosaic == null || mosaic.turn <= 0) return null
+    // The panel's block is at depth [depth] of the chain from the root, so its path is the first [depth] indices.
+    val panelPath = current.take(depth)
+    val taken = done.filterKeys { it.size > panelPath.size && it.take(panelPath.size) == panelPath }.values.sum()
+    val panels = mosaic.items.filterIsInstance<Block>().mapIndexed { index, panel ->
+        val lights = panel.items.filterIsInstance<Exposures>().filter { it.type == FrameType.Light }
+        val name = panel.target?.name.orEmpty()
+        PanelGoal(index + 1, lights.sumOf { minOf(it.count, goals[it.goalKey(name)] ?: 0) }, lights.sumOf { it.count })
+    }
+    val number = mosaic.items.take(current[depth - 1]).count { it is Block } + 1
+    val next = panels.filter {
+        it.number != number && it.good < it.goal
+    }.minWithOrNull(compareBy({ it.good.toDouble() / it.goal }, { it.number }))
+    val good = exposures?.let { goals[it.goalKey(field?.target?.name.orEmpty())] ?: 0 } ?: 0
+    val left = (mosaic.turn - taken).coerceAtLeast(0)
+    return TurnOverview(
+        frame = (taken + 1).coerceAtMost(mosaic.turn),
+        frames = mosaic.turn,
+        good = good,
+        goal = exposures?.count ?: 0,
+        panels = panels,
+        nextPanel = next?.number,
+        nextIn = exposures?.copy(count = left, ditherEvery = 0)?.duration(dither, pace) ?: Duration.ZERO,
     )
 }
 
@@ -84,7 +140,7 @@ private data class Span(val total: Duration, val left: Duration) {
  * one round, as how long is not known. A parallel block takes as long as its longest item. The
  * autofocus runs the triggers around the lights foresee are counted: by time, and at a filter change.
  */
-private class Times(private val run: SequenceRun, private val dither: DitherOptions, private val pace: Pace) {
+private class Times(private val run: SequenceRun, private val dither: DitherOptions, private val pace: Pace, private val now: Instant) {
     var next: Pair<String, Duration>? = null
     var park: Duration? = null
 
@@ -93,6 +149,7 @@ private class Times(private val run: SequenceRun, private val dither: DitherOpti
         if (item is Block) block(item, at, ahead, inTarget, triggers) else instruction(item, at, ahead)
 
     private fun block(block: Block, at: List<Int>, ahead: Duration, inTarget: Boolean, triggers: List<Trigger>): Span {
+        if (block.turn > 0 && block.items.count { it is Block } > 1) return turns(block, at, ahead, inTarget)
         val holdsCurrent = run.current.size > at.size && run.current.take(at.size) == at
         // A target after the one in progress, not a panel of a mosaic.
         val later = run.current.isNotEmpty() && !holdsCurrent && !before(at, run.current)
@@ -110,6 +167,45 @@ private class Times(private val run: SequenceRun, private val dither: DitherOpti
         val times = block.conditions.filterIsInstance<Condition.Loop>().minOfOrNull { it.times } ?: 1
         return Span(round.total * times, round.left + round.total * roundsAfter(at, times, holdsCurrent))
     }
+
+    /**
+     * A mosaic taking its panels in turns: its whole goals, and what is short of them, as tonight's
+     * good frames count, with a centring for each turn left; never past dawn, where it stops.
+     */
+    private fun turns(block: Block, at: List<Int>, ahead: Duration, inTarget: Boolean): Span {
+        val field = block.target != null && !inTarget
+        if (next == null && field && later(at)) next = block.name to ahead
+        val goals = goals(block)
+        val left = goals.left + pace.centringSeconds.seconds * ((goals.short + block.turn - 1) / block.turn)
+        val night = run.dawn?.let { (it - now - ahead).coerceAtLeast(Duration.ZERO) } ?: left
+        return Span(goals.total, if (before(at, run.current)) Duration.ZERO else minOf(left, night))
+    }
+
+    /** Whether the block at [at] comes after the item in progress, outside it. */
+    private fun later(at: List<Int>): Boolean {
+        val holds = run.current.size > at.size && run.current.take(at.size) == at
+        return run.current.isNotEmpty() && !holds && !before(at, run.current)
+    }
+
+    /** How long a mosaic's goals take in all, how long what they lack of the good frames counted, and how many frames that is. */
+    private fun goals(block: Block): Goals {
+        var goals = Goals(Duration.ZERO, Duration.ZERO, 0)
+        block.items.filterIsInstance<Block>().forEach { panel ->
+            val name = panel.target?.name.orEmpty()
+            panel.items.filterIsInstance<Exposures>().filter { it.type == FrameType.Light }.forEach { step ->
+                val missing = (step.count - (run.goals[step.goalKey(name)] ?: 0)).coerceAtLeast(0)
+                goals =
+                    Goals(
+                        goals.total + step.duration(dither, pace),
+                        goals.left + step.copy(count = missing).duration(dither, pace),
+                        goals.short + missing,
+                    )
+            }
+        }
+        return goals
+    }
+
+    private data class Goals(val total: Duration, val left: Duration, val short: Int)
 
     /** How many whole rounds of the block at [at] are still to come after the one it is in, of [times]. */
     private fun roundsAfter(at: List<Int>, times: Int, holdsCurrent: Boolean): Int = when {

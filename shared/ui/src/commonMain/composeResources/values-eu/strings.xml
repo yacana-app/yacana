@@ -1565,4 +1565,36 @@
     <string name="camera_gain_note">Profilaren arabera; %1$d-ean dator. Irudia atalean irabazia aldatzeak hemen ere aldatzen du.</string>
     <string name="imaging_gain_kept">Argazki guztietarako gordetzen da: sekuentziak, flatek, biasek eta darkek ere erabiltzen dute.</string>
     <string name="flats_gain_where">%1$s · Ezarpenak › Kamera</string>
+    <string name="sequence_panels">Panelak</string>
+    <string name="sequence_panels_alternating">Txandaka, %1$d argazkiro</string>
+    <string name="sequence_panels_in_order">Bata bestearen atzetik</string>
+    <string name="sequence_good_per_panel">%1$s s · %2$d on panel bakoitzeko</string>
+    <string name="sequence_panel_n">%1$d. panela</string>
+    <string name="sequence_goal_tonight">Gau guztietako argazki onak. Gaur ≈ %1$d gehiago, %2$d panel bakoitzeko.</string>
+    <string name="sequence_goal_left">Gau guztietako argazki onak. Gaur ≈ %1$d gehiago, %2$d panel bakoitzeko; %3$d inguru geratuko dira beste gau baterako.</string>
+    <string name="sequence_goal_reached">Panel guztiek dituzte beren argazki onak.</string>
+    <string name="sequence_all_night">gau osoa</string>
+    <string name="sequence_continues">%1$s ez da gaur amaituko: beste gau batean jarraituko du utzi zuen tokitik.</string>
+    <string name="panels_title">Panelak</string>
+    <string name="panels_line">Mosaikoaren panelak zein ordenatan egiten diren.</string>
+    <string name="panels_in_order">Bata bestearen atzetik</string>
+    <string name="panels_alternating">Txandaka</string>
+    <string name="panels_why">Txandakatzeak gau bakoitzeko zerua (gardentasuna, Ilargia, altuera) panel guztien artean banatzen du, elkartzean bat etor daitezen.</string>
+    <string name="panels_every">Aldatu panela</string>
+    <string name="panels_frames">argazkiro</string>
+    <string name="panels_cost">%2$s s-ko %1$d argazki ≈ %3$s panel bakoitzean. Aldaketa bakoitzak hurrengo panelera joan eta zentratzen du, %4$s inguru: gauaren % %5$d.</string>
+    <string name="panels_order_note">Beti atzeratuen dagoen panelarekin jarraitzen du, eta zure horizontearen azpitik daudenak saltatzen ditu gora egin arte.</string>
+    <string name="exposures_good_count">Argazki onak panel bakoitzeko</string>
+    <string name="exposures_in_all">≈ %1$s guztira</string>
+    <string name="exposures_good_note">Historialak baztertzen dituen argazkiak, hodeiekin bezala, ez dira kontatzen. Kontuak gau batetik bestera jarraitzen du: %1$s dituzu.</string>
+    <string name="exposures_count_from_zero">Eutsi zerotik kontatzeko</string>
+    <string name="run_turn">bere txandako %1$d. argazkia, %2$d-tik</string>
+    <string name="run_good_on_panel">onak %1$d. panelean</string>
+    <string name="run_change_panel">%1$d. panelera aldaketa</string>
+    <string name="run_in_frames">%1$d argazki barru · %2$s</string>
+    <string name="run_not_counted">ez da kontatzen</string>
+    <plurals name="exposures_nights">
+        <item quantity="one">%1$d gau inguru</item>
+        <item quantity="other">%1$d gau inguru</item>
+    </plurals>
 </resources>

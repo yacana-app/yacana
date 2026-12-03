@@ -411,6 +411,7 @@ fun YacanaApp(app: AppInfo, services: AppServices, navigator: Navigator = rememb
                                                 },
                                                 saved = services.savedSequences,
                                                 menuOpen = menuFor == it,
+                                                mosaicProgress = services.mosaicProgress,
                                             ) { menuFor = null }
                                         }
                                         entry<Screen.Advanced> {
