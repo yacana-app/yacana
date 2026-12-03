@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**User manual · version 1.0.4**
+**User manual · version 1.0.5**
 
 # The whole night, from your phone
 
@@ -966,7 +966,7 @@ Flats are collected even with live stacking off: once a filter's set is complete
 
 ### A mosaic
 
-In a mosaic the sequence takes each panel whole, then the next, and each panel has its own stack, calibrated with its darks and flats. With **Stack**, Imaging shows the whole mosaic as it is built: each panel where it goes in the sky, as its centring solved it, its background matched to its neighbours' where they overlap and the seams blended, and one stretch and one colour balance for all. The panel being stacked is outlined in gold and grows with each frame; those still to come are dashed. It is a view at a quarter of the size, or smaller for a large mosaic so that it fits in the phone's memory, and it is kept as a JPG, such as *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, after each panel and as the sequence ends. The full mosaic is made from the panels' stacks, in Siril or PixInsight.
+In a mosaic the sequence takes each panel whole, then the next, and each panel has its own stack, calibrated with its darks and flats. With **Stack**, Imaging shows the whole mosaic as it is built: each panel where it goes in the sky, as its centring solved it, its background matched to its neighbours' where they overlap and the seams blended, and one stretch and one colour balance for all. The panel being stacked is outlined in gold and grows with each frame; those still to come are dashed. It is a view at a quarter of the size, or smaller for a large mosaic so that it fits in the phone's memory, and it is kept as a JPG, such as *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, after each panel and as the sequence ends. The full mosaic is made from the panels' stacks, in Siril or PixInsight. A mosaic that alternates its panels ([chapter 25](#simple)) starts a new stack of the panel at each turn.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="The live mosaic of M 31: three panels of four stacked, the third growing"><br><sub><b>A mosaic.</b> The third panel of four, growing.</sub></td>
@@ -1080,7 +1080,7 @@ The timeline shows each target from its start to its end, and the dawn. If the p
 ### A target's card
 
 - Its name, when it ends, and the bin icon to remove it.
-- For a mosaic, its number of panels; the exposures apply to each panel.
+- For a mosaic, its number of panels and the **Panels** row, which takes them one after another or in turns; the exposures apply to each panel.
 - One row per filter and exposure, such as *IR · 60 s × 45 per panel*, with frames done and total. Tap a row to change it; **Exposures** adds another filter.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ The timeline shows each target from its start to its end, and the dawn. If the p
 ### Exposures
 
 The sheet sets one row of a target's exposures: the **Filter**, the **Time** (10, 30, 60 or 120 s, or **Other**), and the **Number of frames** on the keypad. As you type, it shows how long they take and until when, or that they would end after dawn. **Save** keeps it; **Remove these exposures** deletes the row when the target has more than one.
+
+### A mosaic over several nights
+
+A mosaic that needs more frames than fit in one night can take its panels in turns, so that every panel gets the same mix of sky (transparency, Moon, height) and the panels match when you join them. On the target's card, tap **Panels** and choose **Alternating**, then type on the keypad every how many frames it changes panel: 20 by default. Under the number it says how long a turn lasts and what each change costs: going to the next panel and centring it.
+
+- **Good frames per panel.** Each row of exposures becomes a goal of good frames for each panel, such as *IR · 60 s · 300 good per panel*. Frames the session history discards, as under clouds, with few stars or in a bright sky, don't count. The count carries on from night to night; **Hold to count from zero**, in the exposures sheet, forgets it.
+- **Turns.** It always goes on with the panel furthest behind, and skips any panel below your horizon or the altitude limit until it rises. At each turn it goes to the panel and centres it. It stops at astronomical dawn; another night, start the plan again and it carries on with the good frames it has.
+- **The plan** fills the night with the mosaic and says it carries on another night, instead of warning that it does not fit before dawn. The card shows each panel's good frames, how many fit tonight and how many are left for another night.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Tonight: M 31 alternating every 20 frames, with 120 and 112 good of 300 per panel"><br><sub><b>Alternating.</b> 232 of 600 good, from earlier nights.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="The Panels sheet: alternating, change panel every 20 frames"><br><sub><b>Panels.</b> A turn of 20 frames of 60 s lasts about 22 min.</sub></td>
+</tr></table>
 
 ### Rules
 
@@ -1231,11 +1244,14 @@ Everything you need fits on one screen without scrolling:
 - **Last frame:** its thumbnail, whether it was good or discarded, its HFR and stars, and the night's HFR curve. With live stacking on, it shows the stack: tap it to open it in Imaging.
 - **Next:** what comes, such as the next autofocus, the change to the next target, and the park, with their times.
 
+In a mosaic that alternates, the target says the frame of its turn, such as *frame 9 of 20 of its turn*; the frame counts the panel's good frames towards its goal, such as *Frame 131 of 300 · good on panel 2*; Progress has a bar for each panel; the last frame says *not counted* when it is discarded; and Next shows the change to the next panel, in how many frames and minutes.
+
 **Pause** stops at once, leaving out the frame in progress, and tracking goes on; it becomes **Resume**, which carries on from the same instruction with the frames it already took. **Hold to stop** ends the sequence.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Night while the sequence runs: M 31 panel 1, frame 35 of 120"><br><sub><b>Running.</b> Ends 06:56, after the 06:44 dawn.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Night running with the live stack in the last frame's card"><br><sub><b>With live stacking,</b> the stack in the card.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="Night running in a mosaic that alternates: panel 2, frame 9 of 20 of its turn, 131 of 300"><br><sub><b>Alternating.</b> Change to panel 1 in 12 frames.</sub></td>
 </tr></table>
 
 ### Elsewhere in the app
@@ -1673,6 +1689,6 @@ The sky photos are not part of the app. You download them from N.I.N.A.'s site o
 
 ---
 
-Yacana user manual, for version 1.0.4. The screens are the app's own reference screenshots; the sky photos in them are from N.I.N.A.'s DSS cache, and the stack of M 31 is 544 frames of 20 s taken with a Seestar S50 Pro and processed afterwards.
+Yacana user manual, for version 1.0.5. The screens are the app's own reference screenshots; the sky photos in them are from N.I.N.A.'s DSS cache, and the stack of M 31 is 544 frames of 20 s taken with a Seestar S50 Pro and processed afterwards.
 
 Found something that is wrong or missing? Open an issue on the [project's issue tracker](https://github.com/yacana-app/yacana/issues).

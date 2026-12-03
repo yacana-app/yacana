@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manual de usuario · versión 1.0.4**
+**Manual de usuario · versión 1.0.5**
 
 # Toda la noche, desde tu móvil
 
@@ -966,7 +966,7 @@ Los flats se recogen incluso con el apilado en vivo desactivado: cuando la tanda
 
 ### Un mosaico
 
-En un mosaico la secuencia hace cada panel entero y luego el siguiente, y cada panel tiene su propio apilado, calibrado con sus darks y sus flats. Con **Apilado**, Imagen muestra el mosaico entero mientras se construye: cada panel en su sitio del cielo, según la resolución de su centrado, con el fondo igualado al de sus vecinos donde se solapan y las uniones fundidas, y un solo estirado y un solo balance de color para todo. El panel que se está apilando lleva el borde dorado y crece con cada toma; los que faltan, en discontinua. Es una vista a un cuarto del tamaño, o menor en un mosaico grande para que quepa en la memoria del móvil, y se guarda como JPG, como *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, después de cada panel y al acabar la secuencia. El mosaico final se monta con los apilados de los paneles en Siril o PixInsight.
+En un mosaico la secuencia hace cada panel entero y luego el siguiente, y cada panel tiene su propio apilado, calibrado con sus darks y sus flats. Con **Apilado**, Imagen muestra el mosaico entero mientras se construye: cada panel en su sitio del cielo, según la resolución de su centrado, con el fondo igualado al de sus vecinos donde se solapan y las uniones fundidas, y un solo estirado y un solo balance de color para todo. El panel que se está apilando lleva el borde dorado y crece con cada toma; los que faltan, en discontinua. Es una vista a un cuarto del tamaño, o menor en un mosaico grande para que quepa en la memoria del móvil, y se guarda como JPG, como *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, después de cada panel y al acabar la secuencia. El mosaico final se monta con los apilados de los paneles en Siril o PixInsight. Un mosaico que alterna sus paneles ([capítulo 25](#simple)) empieza un apilado nuevo del panel en cada turno.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="El mosaico en vivo de M 31: tres paneles de cuatro apilados, el tercero creciendo"><br><sub><b>Un mosaico.</b> El tercer panel de cuatro, creciendo.</sub></td>
@@ -1080,7 +1080,7 @@ La línea de tiempo muestra cada objetivo desde su inicio hasta su fin, y el ama
 ### La tarjeta de un objetivo
 
 - Su nombre, cuándo acaba, y el icono de la papelera para quitarlo.
-- Para un mosaico, su número de paneles; las exposiciones se aplican a cada panel.
+- Para un mosaico, su número de paneles y la fila **Paneles**, que los hace uno detrás de otro o por turnos; las exposiciones se aplican a cada panel.
 - Una fila por filtro y exposición, como *IR · 60 s × 45 por panel*, con las tomas hechas y el total. Toca una fila para cambiarla; **Exposiciones** añade otro filtro.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ La línea de tiempo muestra cada objetivo desde su inicio hasta su fin, y el ama
 ### Exposiciones
 
 La hoja fija una fila de las exposiciones de un objetivo: el **Filtro**, el **Tiempo** (10, 30, 60 o 120 s, u **Otro**) y el **Número de tomas** en el teclado numérico. Mientras escribes, muestra cuánto duran y hasta cuándo, o que acabarían después del amanecer. **Guardar** la guarda; **Quitar estas exposiciones** borra la fila cuando el objetivo tiene más de una.
+
+### Un mosaico en varias noches
+
+Un mosaico que necesita más tomas de las que caben en una noche puede hacer sus paneles por turnos, para que todos los paneles reciban la misma mezcla de cielo (transparencia, Luna, altura) y casen al unirlos. En la tarjeta del objetivo, toca **Paneles** y elige **Alternando**; luego escribe en el teclado numérico cada cuántas tomas cambia de panel: 20 por defecto. Debajo del número dice cuánto dura un turno y lo que cuesta cada cambio: ir al siguiente panel y centrarlo.
+
+- **Tomas buenas por panel.** Cada fila de exposiciones pasa a ser una meta de tomas buenas para cada panel, como *IR · 60 s · 300 buenas por panel*. Las tomas que el historial de la sesión descarta, como con nubes, con pocas estrellas o con el cielo claro, no cuentan. La cuenta sigue de una noche a otra; **Mantén para contar desde cero**, en la hoja de exposiciones, la olvida.
+- **Turnos.** Siempre sigue con el panel que va más atrasado, y se salta los paneles que estén bajo tu horizonte o el límite de altura hasta que suban. En cada turno va al panel y lo centra. Para al amanecer astronómico; otra noche, vuelve a empezar el plan y sigue con las tomas buenas que lleva.
+- **El plan** llena la noche con el mosaico y dice que sigue otra noche, en lugar de avisar de que no cabe antes del amanecer. La tarjeta muestra las tomas buenas de cada panel, cuántas caben esta noche y cuántas quedan para otra noche.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Esta noche: M 31 alternando cada 20 tomas, con 120 y 112 buenas de 300 por panel"><br><sub><b>Alternando.</b> 232 de 600 buenas, de noches anteriores.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="La hoja Paneles: alternando, cambiar de panel cada 20 tomas"><br><sub><b>Paneles.</b> Un turno de 20 tomas de 60 s dura unos 22 min.</sub></td>
+</tr></table>
 
 ### Reglas
 
@@ -1231,11 +1244,14 @@ Todo lo que necesitas cabe en una pantalla sin desplazarte:
 - **Última toma:** su miniatura, si fue buena o descartada, su HFR y sus estrellas, y la curva de HFR de la noche. Con el apilado en vivo activado, muestra el apilado: tócalo para abrirlo en Imagen.
 - **Próximo:** lo que viene, como el siguiente autoenfoque, el cambio al siguiente objetivo y el aparcado, con sus horas.
 
+En un mosaico que alterna, el objetivo dice la toma de su turno, como *toma 9 de 20 de su turno*; la toma cuenta las buenas del panel hacia su meta, como *Toma 131 de 300 · buenas en el panel 2*; el progreso tiene una barra por panel; la última toma dice *no cuenta* cuando se descarta; y Próximo muestra el cambio al siguiente panel, dentro de cuántas tomas y minutos.
+
 **Pausar** para al momento, descartando la toma en curso, y el seguimiento continúa; pasa a ser **Seguir**, que continúa desde la misma instrucción con las tomas que ya hizo. **Mantén para parar** termina la secuencia.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Noche mientras la secuencia está en curso: M 31 panel 1, toma 35 de 120"><br><sub><b>En curso.</b> Acaba a las 06:56, después del amanecer de las 06:44.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Noche en curso con el apilado en vivo en la tarjeta de la última toma"><br><sub><b>Con el apilado en vivo,</b> el apilado en la tarjeta.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="Noche en marcha en un mosaico que alterna: panel 2, toma 9 de 20 de su turno, 131 de 300"><br><sub><b>Alternando.</b> Cambio al panel 1 dentro de 12 tomas.</sub></td>
 </tr></table>
 
 ### En el resto de la app
@@ -1673,6 +1689,6 @@ Las fotos del cielo no forman parte de la app. Las descargas de la web de N.I.N.
 
 ---
 
-Manual de usuario de Yacana, para la versión 1.0.4. Las pantallas son las capturas de referencia de la propia app; las fotos del cielo que aparecen en ellas son de la caché DSS de N.I.N.A., y el apilado de M 31 son 544 tomas de 20 s hechas con un Seestar S50 Pro y procesadas después.
+Manual de usuario de Yacana, para la versión 1.0.5. Las pantallas son las capturas de referencia de la propia app; las fotos del cielo que aparecen en ellas son de la caché DSS de N.I.N.A., y el apilado de M 31 son 544 tomas de 20 s hechas con un Seestar S50 Pro y procesadas después.
 
 ¿Has encontrado algo que está mal o que falta? Abre una incidencia en el [gestor de incidencias del proyecto](https://github.com/yacana-app/yacana/issues).

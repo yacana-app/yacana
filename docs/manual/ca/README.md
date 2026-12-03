@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manual d'usuari · versió 1.0.4**
+**Manual d'usuari · versió 1.0.5**
 
 # Tota la nit, des del teu mòbil
 
@@ -966,7 +966,7 @@ Els flats es recullen fins i tot amb l'apilat en directe desactivat: quan la tan
 
 ### Un mosaic
 
-En un mosaic la seqüència fa cada panell sencer i després el següent, i cada panell té el seu propi apilat, calibrat amb els seus darks i els seus flats. Amb **Apilat**, Imatge mostra el mosaic sencer mentre es construeix: cada panell al seu lloc del cel, segons la resolució del seu centrat, amb el fons igualat al dels seus veïns on se solapen i les unions foses, i un sol estirat i un sol balanç de color per a tot. El panell que s'està apilant porta la vora daurada i creix amb cada presa; els que falten, en discontinu. És una vista a un quart de la mida, o més petita en un mosaic gran perquè càpiga a la memòria del mòbil, i es desa com a JPG, com ara *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, després de cada panell i en acabar la seqüència. El mosaic final es munta amb els apilats dels panells a Siril o PixInsight.
+En un mosaic la seqüència fa cada panell sencer i després el següent, i cada panell té el seu propi apilat, calibrat amb els seus darks i els seus flats. Amb **Apilat**, Imatge mostra el mosaic sencer mentre es construeix: cada panell al seu lloc del cel, segons la resolució del seu centrat, amb el fons igualat al dels seus veïns on se solapen i les unions foses, i un sol estirat i un sol balanç de color per a tot. El panell que s'està apilant porta la vora daurada i creix amb cada presa; els que falten, en discontinu. És una vista a un quart de la mida, o més petita en un mosaic gran perquè càpiga a la memòria del mòbil, i es desa com a JPG, com ara *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, després de cada panell i en acabar la seqüència. El mosaic final es munta amb els apilats dels panells a Siril o PixInsight. Un mosaic que alterna els panells ([capítol 25](#simple)) comença un apilat nou del panell a cada torn.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="El mosaic en directe de M 31: tres panells de quatre apilats, el tercer creixent"><br><sub><b>Un mosaic.</b> El tercer panell de quatre, creixent.</sub></td>
@@ -1080,7 +1080,7 @@ La línia de temps mostra cada objectiu des del seu inici fins al seu final, i l
 ### La targeta d'un objectiu
 
 - El seu nom, quan acaba i la icona de la paperera per treure'l.
-- Per a un mosaic, el seu nombre de panells; les exposicions s'apliquen a cada panell.
+- Per a un mosaic, el seu nombre de panells i la fila **Panells**, que els fa un darrere l'altre o per torns; les exposicions s'apliquen a cada panell.
 - Una fila per filtre i exposició, com ara *IR · 60 s × 45 per panell*, amb les preses fetes i el total. Toca una fila per canviar-la; **Exposicions** afegeix un altre filtre.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ La línia de temps mostra cada objectiu des del seu inici fins al seu final, i l
 ### Exposicions
 
 El full fixa una fila de les exposicions d'un objectiu: el **Filtre**, el **Temps** (10, 30, 60 o 120 s, o **Una altra**) i el **Nombre de preses** amb el teclat numèric. Mentre escrius, mostra quant triguen i fins a quina hora, o que acabarien després de l'alba. **Desa** la guarda; **Treu aquestes exposicions** esborra la fila quan l'objectiu en té més d'una.
+
+### Un mosaic en diverses nits
+
+Un mosaic que necessita més preses de les que caben en una nit pot fer els panells per torns, perquè tots els panells rebin la mateixa barreja de cel (transparència, Lluna, altura) i encaixin quan els uneixis. A la targeta de l'objectiu, toca **Panells** i tria **Alternant**; després escriu amb el teclat numèric cada quantes preses canvia de panell: 20 per defecte. Sota el número diu quant dura un torn i què costa cada canvi: anar al panell següent i centrar-lo.
+
+- **Preses bones per panell.** Cada fila d'exposicions passa a ser una meta de preses bones per a cada panell, com ara *IR · 60 s · 300 bones per panell*. Les preses que l'historial de la sessió descarta, com amb núvols, amb poques estrelles o amb el cel clar, no compten. El compte continua d'una nit a l'altra; **Mantén per comptar des de zero**, al full d'exposicions, l'oblida.
+- **Torns.** Sempre continua amb el panell que va més endarrerit, i se salta els panells que siguin sota el teu horitzó o el límit d'altura fins que pugin. A cada torn va al panell i el centra. S'atura a l'alba astronòmica; una altra nit, torna a començar el pla i continua amb les preses bones que porta.
+- **El pla** omple la nit amb el mosaic i diu que continua una altra nit, en lloc d'avisar que no hi cap abans de l'alba. La targeta mostra les preses bones de cada panell, quantes en caben aquesta nit i quantes en queden per a una altra nit.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Aquesta nit: M 31 alternant cada 20 preses, amb 120 i 112 bones de 300 per panell"><br><sub><b>Alternant.</b> 232 de 600 bones, de nits anteriors.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="El full Panells: alternant, canviar de panell cada 20 preses"><br><sub><b>Panells.</b> Un torn de 20 preses de 60 s dura uns 22 min.</sub></td>
+</tr></table>
 
 ### Regles
 
@@ -1231,11 +1244,14 @@ Tot el que necessites cap en una sola pantalla sense desplaçar-te:
 - **Última presa:** la seva miniatura, si ha estat bona o descartada, el seu HFR i les estrelles, i la corba d'HFR de la nit. Amb l'apilat en directe activat, mostra l'apilat: toca'l per obrir-lo a Imatge.
 - **Següent:** el que ve, com ara el proper autoenfocament, el canvi al següent objectiu i l'aparcament, amb les seves hores.
 
+En un mosaic que alterna, l'objectiu diu la presa del seu torn, com ara *presa 9 de 20 del seu torn*; la presa compta les bones del panell cap a la seva meta, com ara *Presa 131 de 300 · bones al panell 2*; el progrés té una barra per panell; l'última presa diu *no compta* quan es descarta; i Següent mostra el canvi al panell següent, d'aquí a quantes preses i minuts.
+
 **Pausa** ho atura a l'instant, deixant fora la presa en curs, i el seguiment continua; es converteix en **Continua**, que reprèn des de la mateixa instrucció amb les preses que ja havia fet. **Mantén premut per aturar** acaba la seqüència.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Nit mentre la seqüència està en marxa: M 31 panell 1, presa 35 de 120"><br><sub><b>En marxa.</b> Acaba a les 06:56, després de l'alba de les 06:44.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Nit en marxa amb l'apilat en directe a la targeta de l'última presa"><br><sub><b>Amb l'apilat en directe,</b> l'apilat a la targeta.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="Nit en marxa en un mosaic que alterna: panell 2, presa 9 de 20 del seu torn, 131 de 300"><br><sub><b>Alternant.</b> Canvi al panell 1 d'aquí a 12 preses.</sub></td>
 </tr></table>
 
 ### A la resta de l'app
@@ -1673,6 +1689,6 @@ Les fotos del cel no formen part de l'app. Les baixes del web de N.I.N.A. o les 
 
 ---
 
-Manual d'usuari de Yacana, per a la versió 1.0.4. Les pantalles són les captures de referència de la mateixa app; les fotos del cel que s'hi veuen són de la memòria cau DSS de N.I.N.A., i l'apilat de M 31 són 544 preses de 20 s fetes amb un Seestar S50 Pro i processades després.
+Manual d'usuari de Yacana, per a la versió 1.0.5. Les pantalles són les captures de referència de la mateixa app; les fotos del cel que s'hi veuen són de la memòria cau DSS de N.I.N.A., i l'apilat de M 31 són 544 preses de 20 s fetes amb un Seestar S50 Pro i processades després.
 
 Has trobat alguna cosa incorrecta o que hi falta? Obre una incidència al [gestor d'incidències del projecte](https://github.com/yacana-app/yacana/issues).

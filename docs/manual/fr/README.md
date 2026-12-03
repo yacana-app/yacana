@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manuel d'utilisation · version 1.0.4**
+**Manuel d'utilisation · version 1.0.5**
 
 # Toute la nuit, depuis votre téléphone
 
@@ -966,7 +966,7 @@ Les flats sont collectés même sans empilement en direct : une fois la série 
 
 ### Une mosaïque
 
-Dans une mosaïque, la séquence fait chaque panneau en entier, puis le suivant, et chaque panneau a son propre empilement, calibré avec ses darks et ses flats. Avec **Empilement**, Imagerie montre la mosaïque entière pendant qu'elle se construit : chaque panneau à sa place dans le ciel, telle que son centrage l'a résolue, son fond égalisé avec celui de ses voisins là où ils se chevauchent et les raccords fondus, et un seul étirement et une seule balance des couleurs pour l'ensemble. Le panneau en cours d'empilement est bordé d'or et grandit à chaque pose ; ceux qui restent sont en pointillés. C'est une vue au quart de la taille, ou plus petite pour une grande mosaïque afin qu'elle tienne dans la mémoire du téléphone, et elle est gardée en JPG, comme *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, après chaque panneau et à la fin de la séquence. La mosaïque finale se monte avec les empilements des panneaux, dans Siril ou PixInsight.
+Dans une mosaïque, la séquence fait chaque panneau en entier, puis le suivant, et chaque panneau a son propre empilement, calibré avec ses darks et ses flats. Avec **Empilement**, Imagerie montre la mosaïque entière pendant qu'elle se construit : chaque panneau à sa place dans le ciel, telle que son centrage l'a résolue, son fond égalisé avec celui de ses voisins là où ils se chevauchent et les raccords fondus, et un seul étirement et une seule balance des couleurs pour l'ensemble. Le panneau en cours d'empilement est bordé d'or et grandit à chaque pose ; ceux qui restent sont en pointillés. C'est une vue au quart de la taille, ou plus petite pour une grande mosaïque afin qu'elle tienne dans la mémoire du téléphone, et elle est gardée en JPG, comme *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, après chaque panneau et à la fin de la séquence. La mosaïque finale se monte avec les empilements des panneaux, dans Siril ou PixInsight. Une mosaïque qui alterne ses panneaux ([chapitre 25](#simple)) commence un nouvel empilement du panneau à chaque tour.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="La mosaïque en direct de M 31 : trois panneaux sur quatre empilés, le troisième qui grandit"><br><sub><b>Une mosaïque.</b> Le troisième panneau sur quatre, qui grandit.</sub></td>
@@ -1080,7 +1080,7 @@ La frise montre chaque cible de son début à sa fin, et l'aube. Si le plan déb
 ### La carte d'une cible
 
 - Son nom, l'heure de sa fin et l'icône de corbeille pour la retirer.
-- Pour une mosaïque, son nombre de panneaux ; les poses s'appliquent à chaque panneau.
+- Pour une mosaïque, son nombre de panneaux et la ligne **Panneaux**, qui les prend l'un après l'autre ou en alternance ; les poses s'appliquent à chaque panneau.
 - Une ligne par filtre et pose, comme *IR · 60 s × 45 par panneau*, avec les images faites et le total. Touchez une ligne pour la modifier ; **Poses** ajoute un autre filtre.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ La frise montre chaque cible de son début à sa fin, et l'aube. Si le plan déb
 ### Poses
 
 La feuille règle une ligne des poses d'une cible : le **Filtre**, la **Durée** (10, 30, 60 ou 120 s, ou **Autre**), et le **Nombre d'images** au pavé. Pendant la saisie, elle indique combien de temps elles prennent et jusqu'à quand, ou qu'elles finiraient après l'aube. **Enregistrer** la garde ; **Retirer ces poses** supprime la ligne quand la cible en a plus d'une.
+
+### Une mosaïque sur plusieurs nuits
+
+Une mosaïque qui demande plus d'images qu'il n'en tient dans une nuit peut prendre ses panneaux à tour de rôle, pour que chaque panneau reçoive le même mélange de ciel (transparence, Lune, hauteur) et que les panneaux se raccordent quand vous les assemblez. Sur la carte de la cible, touchez **Panneaux** et choisissez **En alternance** ; tapez ensuite au pavé toutes les combien d'images elle change de panneau : 20 par défaut. Sous le nombre, elle indique combien dure un tour et ce que coûte chaque changement : aller au panneau suivant et le centrer.
+
+- **Bonnes images par panneau.** Chaque ligne de poses devient un objectif de bonnes images pour chaque panneau, comme *IR · 60 s · 300 bonnes par panneau*. Les images que l'historique de la session écarte, comme sous les nuages, avec peu d'étoiles ou dans un ciel clair, ne comptent pas. Le compte continue d'une nuit à l'autre ; **Maintenir pour repartir de zéro**, dans la feuille des poses, l'oublie.
+- **Tours.** Elle continue toujours avec le panneau le plus en retard, et saute les panneaux sous votre horizon ou sous la limite de hauteur jusqu'à ce qu'ils montent. À chaque tour, elle va au panneau et le centre. Elle s'arrête à l'aube astronomique ; une autre nuit, relancez le plan et elle reprend avec les bonnes images qu'elle a.
+- **Le plan** remplit la nuit avec la mosaïque et indique qu'elle reprend une autre nuit, au lieu d'avertir qu'elle ne tient pas avant l'aube. La carte montre les bonnes images de chaque panneau, combien tiennent cette nuit et combien restent pour une autre nuit.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Ce soir : M 31 en alternance toutes les 20 images, avec 120 et 112 bonnes sur 300 par panneau"><br><sub><b>En alternance.</b> 232 bonnes sur 600, des nuits précédentes.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="La feuille Panneaux : en alternance, changer de panneau toutes les 20 images"><br><sub><b>Panneaux.</b> Un tour de 20 images de 60 s dure environ 22 min.</sub></td>
+</tr></table>
 
 ### Règles
 
@@ -1231,11 +1244,14 @@ Tout ce dont vous avez besoin tient sur un seul écran, sans faire défiler :
 - **Dernière image :** sa vignette, si elle était bonne ou écartée, son HFR et ses étoiles, et la courbe du HFR de la nuit. Avec l'empilement en direct activé, elle montre l'empilement : touchez-la pour l'ouvrir dans Imagerie.
 - **Ensuite :** ce qui arrive, comme le prochain autofocus, le passage à la cible suivante et le parquage, avec leurs heures.
 
+Dans une mosaïque en alternance, la cible indique l'image de son tour, comme *image 9 sur 20 de son tour* ; l'image compte les bonnes du panneau vers son objectif, comme *Image 131 sur 300 · bonnes sur le panneau 2* ; la progression a une barre par panneau ; la dernière image indique *ne compte pas* quand elle est écartée ; et Ensuite montre le passage au panneau suivant, dans combien d'images et de minutes.
+
 **Pause** s'arrête aussitôt, en laissant de côté l'image en cours, et le suivi continue ; le bouton devient **Reprendre**, qui repart de la même instruction avec les images déjà prises. **Appui long pour arrêter** met fin à la séquence.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Nuit pendant que la séquence tourne : M 31 panneau 1, image 35 sur 120"><br><sub><b>En cours.</b> Fin à 06:56, après l'aube de 06:44.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Nuit en cours avec l'empilement en direct dans la carte de la dernière image"><br><sub><b>Avec l'empilement en direct,</b> l'empilement dans la carte.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="La nuit en cours dans une mosaïque en alternance : panneau 2, image 9 sur 20 de son tour, 131 sur 300"><br><sub><b>En alternance.</b> Passage au panneau 1 dans 12 images.</sub></td>
 </tr></table>
 
 ### Ailleurs dans l'app
@@ -1673,6 +1689,6 @@ Les photos du ciel ne font pas partie de l'app. Vous les téléchargez depuis le
 
 ---
 
-Manuel d'utilisation de Yacana, pour la version 1.0.4. Les écrans sont les captures de référence de l'app elle-même ; les photos du ciel qu'ils contiennent viennent du cache DSS de N.I.N.A., et l'empilement de M 31 compte 544 images de 20 s prises avec un Seestar S50 Pro et traitées ensuite.
+Manuel d'utilisation de Yacana, pour la version 1.0.5. Les écrans sont les captures de référence de l'app elle-même ; les photos du ciel qu'ils contiennent viennent du cache DSS de N.I.N.A., et l'empilement de M 31 compte 544 images de 20 s prises avec un Seestar S50 Pro et traitées ensuite.
 
 Vous avez trouvé une erreur ou un manque ? Ouvrez un ticket sur le [gestionnaire de tickets du projet](https://github.com/yacana-app/yacana/issues).

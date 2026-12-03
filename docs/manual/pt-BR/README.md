@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manual do usuário · versão 1.0.4**
+**Manual do usuário · versão 1.0.5**
 
 # A noite inteira, do seu celular
 
@@ -966,7 +966,7 @@ Os flats são reunidos mesmo com o empilhamento ao vivo desligado: quando a sér
 
 ### Um mosaico
 
-Em um mosaico a sequência faz cada painel inteiro e depois o seguinte, e cada painel tem seu próprio empilhamento, calibrado com seus darks e seus flats. Com **Empilhamento**, Imagem mostra o mosaico inteiro enquanto ele é montado: cada painel no seu lugar do céu, como a centralização dele o resolveu, com o fundo igualado ao dos vizinhos onde se sobrepõem e as emendas fundidas, e um só estiramento e um só balanço de cor para tudo. O painel que está sendo empilhado tem a borda dourada e cresce a cada imagem; os que faltam ficam tracejados. É uma visualização a um quarto do tamanho, ou menor em um mosaico grande para caber na memória do celular, e é salva como JPG, como *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, depois de cada painel e ao terminar a sequência. O mosaico final é montado com os empilhamentos dos painéis no Siril ou no PixInsight.
+Em um mosaico a sequência faz cada painel inteiro e depois o seguinte, e cada painel tem seu próprio empilhamento, calibrado com seus darks e seus flats. Com **Empilhamento**, Imagem mostra o mosaico inteiro enquanto ele é montado: cada painel no seu lugar do céu, como a centralização dele o resolveu, com o fundo igualado ao dos vizinhos onde se sobrepõem e as emendas fundidas, e um só estiramento e um só balanço de cor para tudo. O painel que está sendo empilhado tem a borda dourada e cresce a cada imagem; os que faltam ficam tracejados. É uma visualização a um quarto do tamanho, ou menor em um mosaico grande para caber na memória do celular, e é salva como JPG, como *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, depois de cada painel e ao terminar a sequência. O mosaico final é montado com os empilhamentos dos painéis no Siril ou no PixInsight. Um mosaico que alterna seus painéis ([capítulo 25](#simple)) começa um novo empilhamento do painel a cada turno.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="O mosaico ao vivo de M 31: três painéis de quatro empilhados, o terceiro crescendo"><br><sub><b>Um mosaico.</b> O terceiro painel de quatro, crescendo.</sub></td>
@@ -1080,7 +1080,7 @@ A linha do tempo mostra cada alvo do início ao fim, e o amanhecer. Se o plano p
 ### O cartão de um alvo
 
 - Seu nome, quando termina e o ícone de lixeira para removê-lo.
-- Para um mosaico, seu número de painéis; as exposições valem para cada painel.
+- Para um mosaico, seu número de painéis e a linha **Painéis**, que os faz um depois do outro ou em turnos; as exposições valem para cada painel.
 - Uma linha por filtro e exposição, como *IR · 60 s × 45 por painel*, com as imagens feitas e o total. Toque em uma linha para alterá-la; **Exposições** acrescenta outro filtro.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ A linha do tempo mostra cada alvo do início ao fim, e o amanhecer. Se o plano p
 ### Exposições
 
 A folha define uma linha das exposições de um alvo: o **Filtro**, o **Tempo** (10, 30, 60 ou 120 s, ou **Outra**) e o **Número de imagens** no teclado numérico. Enquanto você digita, ela mostra quanto tempo levam e até quando, ou que terminariam depois do amanhecer. **Salvar** a guarda; **Remover estas exposições** exclui a linha quando o alvo tem mais de uma.
+
+### Um mosaico em várias noites
+
+Um mosaico que precisa de mais imagens do que cabem em uma noite pode fazer seus painéis em turnos, para que todos os painéis recebam a mesma mistura de céu (transparência, Lua, altura) e combinem quando você os juntar. No cartão do alvo, toque em **Painéis** e escolha **Alternando**; depois digite no teclado numérico a cada quantas imagens ele troca de painel: 20 por padrão. Abaixo do número, ele diz quanto dura um turno e quanto custa cada troca: ir ao próximo painel e centralizá-lo.
+
+- **Imagens boas por painel.** Cada linha de exposições vira uma meta de imagens boas para cada painel, como *IR · 60 s · 300 boas por painel*. As imagens que o histórico da sessão descarta, como com nuvens, com poucas estrelas ou com o céu claro, não contam. A contagem continua de uma noite para outra; **Segure para contar do zero**, na folha de exposições, a zera.
+- **Turnos.** Ele sempre continua com o painel mais atrasado, e pula os painéis abaixo do seu horizonte ou do limite de altura até que subam. Em cada turno, vai ao painel e o centraliza. Para no amanhecer astronômico; em outra noite, inicie o plano de novo e ele continua com as imagens boas que já tem.
+- **O plano** preenche a noite com o mosaico e diz que continua em outra noite, em vez de avisar que não cabe antes do amanhecer. O cartão mostra as imagens boas de cada painel, quantas cabem esta noite e quantas ficam para outra noite.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Esta noite: M 31 alternando a cada 20 imagens, com 120 e 112 boas de 300 por painel"><br><sub><b>Alternando.</b> 232 de 600 boas, de noites anteriores.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="A folha Painéis: alternando, trocar de painel a cada 20 imagens"><br><sub><b>Painéis.</b> Um turno de 20 imagens de 60 s dura cerca de 22 min.</sub></td>
+</tr></table>
 
 ### Regras
 
@@ -1231,11 +1244,14 @@ Tudo o que você precisa cabe em uma tela, sem rolar:
 - **Última imagem:** sua miniatura, se foi boa ou descartada, seu HFR e estrelas, e a curva de HFR da noite. Com o empilhamento ao vivo ativado, mostra o empilhamento: toque nele para abri-lo em Imagem.
 - **Próximo:** o que vem, como o próximo autofoco, a mudança para o próximo alvo e o estacionamento, com seus horários.
 
+Em um mosaico que alterna, o alvo mostra a imagem da sua vez, como *imagem 9 de 20 da sua vez*; a imagem conta as boas do painel rumo à sua meta, como *Imagem 131 de 300 · boas no painel 2*; o progresso tem uma barra por painel; a última imagem diz *não conta* quando é descartada; e Próximo mostra a troca para o próximo painel, daqui a quantas imagens e minutos.
+
 **Pausar** para na hora, deixando de fora a imagem em andamento, e o rastreamento continua; ele vira **Retomar**, que continua a partir da mesma instrução com as imagens que já capturou. **Mantenha pressionado para parar** encerra a sequência.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Noite durante a execução da sequência: M 31 painel 1, imagem 35 de 120"><br><sub><b>Em andamento.</b> Termina às 06:56, depois do amanhecer das 06:44.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Noite em andamento com o empilhamento ao vivo no cartão da última imagem"><br><sub><b>Com o empilhamento ao vivo,</b> o empilhamento no cartão.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="Noite em andamento em um mosaico que alterna: painel 2, imagem 9 de 20 da sua vez, 131 de 300"><br><sub><b>Alternando.</b> Troca para o painel 1 daqui a 12 imagens.</sub></td>
 </tr></table>
 
 ### No resto do app
@@ -1673,6 +1689,6 @@ As fotos do céu não fazem parte do app. Você as baixa do site do N.I.N.A. ou 
 
 ---
 
-Manual do usuário de Yacana, para a versão 1.0.4. As telas são as capturas de referência do próprio app; as fotos do céu nelas são do cache DSS do N.I.N.A., e o empilhamento de M 31 tem 544 imagens de 20 s capturadas com um Seestar S50 Pro e processadas depois.
+Manual do usuário de Yacana, para a versão 1.0.5. As telas são as capturas de referência do próprio app; as fotos do céu nelas são do cache DSS do N.I.N.A., e o empilhamento de M 31 tem 544 imagens de 20 s capturadas com um Seestar S50 Pro e processadas depois.
 
 Encontrou algo errado ou faltando? Abra um relato no [rastreador de problemas do projeto](https://github.com/yacana-app/yacana/issues).

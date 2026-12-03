@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Benutzerhandbuch · Version 1.0.4**
+**Benutzerhandbuch · Version 1.0.5**
 
 # Die ganze Nacht, vom Handy aus
 
@@ -966,7 +966,7 @@ Flats werden auch bei ausgeschaltetem Live-Stacking gesammelt: Sobald die Serie 
 
 ### Ein Mosaik
 
-In einem Mosaik nimmt die Sequenz jedes Panel ganz auf, dann das nächste, und jedes Panel hat seinen eigenen Stack, kalibriert mit seinen Darks und Flats. Mit **Stack** zeigt Aufnahme das ganze Mosaik, während es entsteht: jedes Panel an seiner Stelle am Himmel, wie seine Zentrierung es gelöst hat, sein Hintergrund dort, wo es sich mit den Nachbarn überlappt, an deren angeglichen und die Nähte verblendet, und eine Streckung und ein Farbabgleich für alles. Das Panel, das gerade gestackt wird, ist golden umrandet und wächst mit jeder Aufnahme; die noch fehlenden sind gestrichelt. Es ist eine Ansicht in einem Viertel der Größe, bei einem großen Mosaik kleiner, damit es in den Speicher des Handys passt, und wird als JPG gespeichert, etwa *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, nach jedem Panel und am Ende der Sequenz. Das fertige Mosaik setzt du aus den Stacks der Panels in Siril oder PixInsight zusammen.
+In einem Mosaik nimmt die Sequenz jedes Panel ganz auf, dann das nächste, und jedes Panel hat seinen eigenen Stack, kalibriert mit seinen Darks und Flats. Mit **Stack** zeigt Aufnahme das ganze Mosaik, während es entsteht: jedes Panel an seiner Stelle am Himmel, wie seine Zentrierung es gelöst hat, sein Hintergrund dort, wo es sich mit den Nachbarn überlappt, an deren angeglichen und die Nähte verblendet, und eine Streckung und ein Farbabgleich für alles. Das Panel, das gerade gestackt wird, ist golden umrandet und wächst mit jeder Aufnahme; die noch fehlenden sind gestrichelt. Es ist eine Ansicht in einem Viertel der Größe, bei einem großen Mosaik kleiner, damit es in den Speicher des Handys passt, und wird als JPG gespeichert, etwa *2026-10-14/M 31/STACK/…_STACK_MOSAIC.jpg*, nach jedem Panel und am Ende der Sequenz. Das fertige Mosaik setzt du aus den Stacks der Panels in Siril oder PixInsight zusammen. Ein Mosaik, das seine Panels abwechselt ([Kapitel 25](#simple)), beginnt bei jedem Durchgang einen neuen Stack des Panels.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/imaging_mosaic.webp" width="230" alt="Das Live-Mosaik von M 31: drei von vier Panels gestackt, das dritte wächst"><br><sub><b>Ein Mosaik.</b> Das dritte von vier Panels, im Wachsen.</sub></td>
@@ -1080,7 +1080,7 @@ Die Zeitleiste zeigt jedes Ziel von seinem Beginn bis zu seinem Ende und die Mor
 ### Die Kachel eines Ziels
 
 - Sein Name, wann es endet, und das Papierkorbsymbol, um es zu entfernen.
-- Bei einem Mosaik die Anzahl seiner Panels; die Belichtungen gelten für jedes Panel.
+- Bei einem Mosaik die Anzahl seiner Panels und die Zeile **Panels**, die sie eins nach dem anderen oder abwechselnd aufnimmt; die Belichtungen gelten für jedes Panel.
 - Eine Zeile pro Filter und Belichtung, etwa *IR · 60 s × 45 pro Panel*, mit erledigten und gesamten Aufnahmen. Tippe auf eine Zeile, um sie zu ändern; **Belichtungen** fügt einen weiteren Filter hinzu.
 
 <table><tr>
@@ -1091,6 +1091,19 @@ Die Zeitleiste zeigt jedes Ziel von seinem Beginn bis zu seinem Ende und die Mor
 ### Belichtungen
 
 Das Fenster legt eine Zeile der Belichtungen eines Ziels fest: den **Filter**, die **Zeit** (10, 30, 60 oder 120 s, oder **Andere**) und die **Anzahl Aufnahmen** auf dem Ziffernfeld. Während du tippst, zeigt es, wie lange sie dauern und bis wann, oder dass sie nach der Morgendämmerung enden würden. **Speichern** übernimmt sie; **Diese Belichtungen entfernen** löscht die Zeile, wenn das Ziel mehr als eine hat.
+
+### Ein Mosaik über mehrere Nächte
+
+Ein Mosaik, das mehr Aufnahmen braucht, als in eine Nacht passen, kann seine Panels abwechselnd aufnehmen, damit jedes Panel dieselbe Mischung aus Himmel (Durchsicht, Mond, Höhe) bekommt und die Panels beim Zusammenfügen zueinander passen. Tippe auf der Karte des Ziels auf **Panels** und wähle **Abwechselnd**; tippe dann auf dem Ziffernfeld ein, nach wie vielen Aufnahmen es das Panel wechselt: standardmäßig 20. Unter der Zahl steht, wie lange ein Durchgang dauert und was jeder Wechsel kostet: zum nächsten Panel fahren und es zentrieren.
+
+- **Gute Aufnahmen pro Panel.** Jede Zeile der Belichtungen wird zu einer Vorgabe guter Aufnahmen für jedes Panel, etwa *IR · 60 s · 300 gute pro Panel*. Aufnahmen, die der Verlauf der Sitzung verwirft, etwa bei Wolken, mit wenigen Sternen oder bei hellem Himmel, zählen nicht. Die Zählung geht von Nacht zu Nacht weiter; **Halten, um bei null zu beginnen** im Fenster der Belichtungen vergisst sie.
+- **Durchgänge.** Es macht immer mit dem Panel weiter, das am weitesten zurückliegt, und überspringt Panels unter deinem Horizont oder der Höhengrenze, bis sie aufgehen. Bei jedem Durchgang fährt es zum Panel und zentriert es. Es hört bei der astronomischen Morgendämmerung auf; starte den Plan in einer anderen Nacht erneut, und es macht mit den guten Aufnahmen weiter, die es schon hat.
+- **Der Plan** füllt die Nacht mit dem Mosaik und sagt, dass es in einer anderen Nacht weitergeht, statt zu warnen, dass es nicht vor die Morgendämmerung passt. Die Karte zeigt die guten Aufnahmen jedes Panels, wie viele heute Nacht passen und wie viele für eine andere Nacht bleiben.
+
+<table><tr>
+<td valign="top" width="240"><img src="images/sequence_alternating.webp" width="230" alt="Heute Nacht: M 31 abwechselnd alle 20 Aufnahmen, mit 120 und 112 guten von 300 pro Panel"><br><sub><b>Abwechselnd.</b> 232 von 600 gut, aus früheren Nächten.</sub></td>
+<td valign="top" width="240"><img src="images/sequence_panels.webp" width="230" alt="Das Fenster Panels: abwechselnd, Panel wechseln alle 20 Aufnahmen"><br><sub><b>Panels.</b> Ein Durchgang mit 20 Aufnahmen zu 60 s dauert etwa 22 min.</sub></td>
+</tr></table>
 
 ### Regeln
 
@@ -1231,11 +1244,14 @@ Alles, was du brauchst, passt ohne Scrollen auf einen Bildschirm:
 - **Letzte Aufnahme:** ihr Miniaturbild, ob sie gut oder verworfen war, ihr HFR und ihre Sterne, und die HFR-Kurve der Nacht. Bei eingeschaltetem Live-Stacking zeigt sie den Stack: Tippe darauf, um ihn unter Aufnahme zu öffnen.
 - **Nächstes:** was kommt, etwa der nächste Autofokus, der Wechsel zum nächsten Ziel und das Parken, mit ihren Uhrzeiten.
 
+In einem abwechselnden Mosaik nennt das Ziel die Aufnahme seines Durchgangs, etwa *Aufnahme 9 von 20 seines Durchgangs*; die Aufnahme zählt die guten des Panels auf seine Vorgabe hin, etwa *Aufnahme 131 von 300 · gute auf Panel 2*; der Fortschritt hat einen Balken pro Panel; die letzte Aufnahme sagt *zählt nicht*, wenn sie verworfen wird; und Nächstes zeigt den Wechsel zum nächsten Panel, in wie vielen Aufnahmen und Minuten.
+
 **Pause** stoppt sofort, verwirft die laufende Aufnahme, und die Nachführung läuft weiter; daraus wird **Fortsetzen**, das bei derselben Anweisung mit den schon gemachten Aufnahmen weitermacht. **Gedrückt halten zum Stoppen** beendet die Sequenz.
 
 <table><tr>
 <td valign="top" width="240"><img src="images/night_running.webp" width="230" alt="Nacht, während die Sequenz läuft: M 31 Panel 1, Aufnahme 35 von 120"><br><sub><b>Läuft.</b> Endet um 06:56, nach der Morgendämmerung um 06:44.</sub></td>
 <td valign="top" width="240"><img src="images/night_running_stack.webp" width="230" alt="Nacht läuft, mit dem Live-Stack in der Kachel der letzten Aufnahme"><br><sub><b>Mit Live-Stacking</b> der Stack in der Kachel.</sub></td>
+<td valign="top" width="240"><img src="images/night_running_alternating.webp" width="230" alt="Nacht läuft in einem abwechselnden Mosaik: Panel 2, Aufnahme 9 von 20 seines Durchgangs, 131 von 300"><br><sub><b>Abwechselnd.</b> Wechsel auf Panel 1 in 12 Aufnahmen.</sub></td>
 </tr></table>
 
 ### Anderswo in der App
@@ -1673,6 +1689,6 @@ Die Himmelsfotos sind nicht Teil der App. Du lädst sie von der Website von N.I.
 
 ---
 
-Benutzerhandbuch für Yacana, für Version 1.0.4. Die Bildschirme sind die eigenen Referenz-Screenshots der App; die Himmelsfotos darin stammen aus dem DSS-Cache von N.I.N.A., und der Stack von M 31 besteht aus 544 Aufnahmen zu 20 s, aufgenommen mit einem Seestar S50 Pro und nachträglich bearbeitet.
+Benutzerhandbuch für Yacana, für Version 1.0.5. Die Bildschirme sind die eigenen Referenz-Screenshots der App; die Himmelsfotos darin stammen aus dem DSS-Cache von N.I.N.A., und der Stack von M 31 besteht aus 544 Aufnahmen zu 20 s, aufgenommen mit einem Seestar S50 Pro und nachträglich bearbeitet.
 
 Ist etwas falsch oder fehlt etwas? Eröffne ein Issue im [Issue-Tracker des Projekts](https://github.com/yacana-app/yacana/issues).
