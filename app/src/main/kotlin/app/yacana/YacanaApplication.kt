@@ -16,6 +16,7 @@ import app.yacana.domain.imaging.LiveStacking
 import app.yacana.domain.polar.PolarAlignment
 import app.yacana.domain.profile.ProfileStore
 import app.yacana.domain.sequence.BlockTemplates
+import app.yacana.domain.sequence.MosaicProgress
 import app.yacana.domain.sequence.SavedSequences
 import app.yacana.domain.sequence.SequenceRunner
 import app.yacana.domain.sequence.Targets
@@ -90,8 +91,20 @@ class YacanaApplication : Application() {
     val polarAlignment by lazy { PolarAlignment(equipment, capture, plateSolving, scope, journal) }
     val autofocus by lazy { Autofocus(equipment, capture, scope, journal) }
     val flats by lazy { FlatsAssistant(equipment, capture, scope, journal) }
+
+    /** The good frames of the mosaics that alternate, kept over every night. */
+    val mosaicProgress by lazy { MosaicProgress(Path(filesDir.path, "mosaic-progress.json")) }
     val sequence by lazy {
-        SequenceRunner(equipment, capture, centring, autofocus, scope, journal, progressFile = Path(filesDir.path, "sequence-run.json"))
+        SequenceRunner(
+            equipment,
+            capture,
+            centring,
+            autofocus,
+            scope,
+            journal,
+            progressFile = Path(filesDir.path, "sequence-run.json"),
+            mosaicProgress = mosaicProgress,
+        )
     }
     val guard by lazy { SessionGuard(equipment, sequence, capture, AndroidPhoneBattery(this), scope, journal) }
 
@@ -107,6 +120,8 @@ class YacanaApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // The mosaics that alternate count each frame as the history judges it.
+        scope.launch { mosaicProgress.countFrom(capture.history.frames) }
         // The session's guard watches from the start, and the night's notifications with it.
         SessionNotifier(this, equipment, sequence, guard, autofocus).watch(scope)
         // While the equipment is connected, the session service keeps the phone awake.

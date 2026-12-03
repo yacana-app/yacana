@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity() {
                 application.objects,
                 application.favourites,
                 application.targets,
+                application.mosaicProgress,
                 application.savedSequences,
                 application.blockTemplates,
                 application.skyCaches,

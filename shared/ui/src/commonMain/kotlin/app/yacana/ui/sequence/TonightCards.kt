@@ -34,6 +34,7 @@ import app.yacana.domain.imaging.FrameType
 import app.yacana.domain.sequence.Block
 import app.yacana.domain.sequence.Exposures
 import app.yacana.domain.sequence.GoToTarget
+import app.yacana.domain.sequence.GoalKey
 import app.yacana.domain.sequence.NightPlan
 import app.yacana.domain.sequence.Park
 import app.yacana.domain.sequence.PlannedTarget
@@ -43,10 +44,14 @@ import app.yacana.domain.sequence.SequenceItem
 import app.yacana.domain.sequence.SequenceRun
 import app.yacana.domain.sequence.SetSwitch
 import app.yacana.domain.sequence.Target
+import app.yacana.domain.sequence.TargetPanel
 import app.yacana.domain.sequence.Trigger
 import app.yacana.domain.sequence.Unpark
+import app.yacana.domain.sequence.goalKey
+import app.yacana.domain.sequence.panelName
 import app.yacana.domain.sequence.planTriggers
 import app.yacana.ui.YacanaIcons
+import app.yacana.ui.design.DeviceRow
 import app.yacana.ui.design.SectionCard
 import app.yacana.ui.equipment.decimalComma
 import app.yacana.ui.format.formatDecimal
@@ -73,12 +78,22 @@ import app.yacana.ui.resources.rules_heater
 import app.yacana.ui.resources.rules_recentre
 import app.yacana.ui.resources.sequence_add_exposures
 import app.yacana.ui.resources.sequence_add_target
+import app.yacana.ui.resources.sequence_all_night
+import app.yacana.ui.resources.sequence_continues
 import app.yacana.ui.resources.sequence_done
 import app.yacana.ui.resources.sequence_exposures
+import app.yacana.ui.resources.sequence_goal_left
+import app.yacana.ui.resources.sequence_goal_reached
+import app.yacana.ui.resources.sequence_goal_tonight
+import app.yacana.ui.resources.sequence_good_per_panel
 import app.yacana.ui.resources.sequence_late
 import app.yacana.ui.resources.sequence_mosaic
 import app.yacana.ui.resources.sequence_no_exposures
 import app.yacana.ui.resources.sequence_no_site
+import app.yacana.ui.resources.sequence_panel_n
+import app.yacana.ui.resources.sequence_panels
+import app.yacana.ui.resources.sequence_panels_alternating
+import app.yacana.ui.resources.sequence_panels_in_order
 import app.yacana.ui.resources.sequence_per_panel
 import app.yacana.ui.resources.sequence_plan
 import app.yacana.ui.resources.sequence_remove
@@ -113,6 +128,17 @@ internal fun PlanCard(plan: NightPlan, hasSite: Boolean, zone: TimeZone, onUndo:
         val times = listOfNotNull(plan.start, plan.targets.takeIf { it.size > 1 }?.first()?.end, plan.dawn)
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             times.forEach { Muted(clockTime(it, zone)) }
+        }
+        plan.targets.firstOrNull { it.continues && it != plan.late }?.let { continues ->
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    YacanaIcons.Repeat,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Muted(stringResource(Res.string.sequence_continues, continues.name), Modifier.padding(start = 6.dp))
+            }
         }
         plan.late?.let { late ->
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -186,9 +212,19 @@ internal fun TargetCard(
     done: (Int) -> Int,
     onEdit: ((Int) -> Unit)?,
     onRemove: (() -> Unit)?,
+    good: (GoalKey) -> Int = { 0 },
+    onPanels: (() -> Unit)? = null,
 ) {
     val panels = target.panels.size.coerceAtLeast(1)
-    val complete = target.exposures.isNotEmpty() && target.exposures.indices.all { done(it) >= target.exposures[it].count * panels }
+
+    // A mosaic that alternates counts the good frames of every night against its goals.
+    fun goodOf(step: Exposures, panel: TargetPanel) = minOf(step.count, good(step.goalKey(target.panelName(panel))))
+    val complete =
+        if (target.alternates) {
+            target.exposures.isNotEmpty() && target.exposures.all { step -> target.panels.all { goodOf(step, it) >= step.count } }
+        } else {
+            target.exposures.isNotEmpty() && target.exposures.indices.all { done(it) >= target.exposures[it].count * panels }
+        }
     SectionCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(target.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -196,6 +232,8 @@ internal fun TargetCard(
                 running -> Tag(stringResource(Res.string.sequence_running), accent = true)
 
                 complete -> Tag(stringResource(Res.string.sequence_done))
+
+                planned?.continues == true -> Muted(stringResource(Res.string.sequence_all_night))
 
                 planned != null ->
                     Text(
@@ -209,10 +247,62 @@ internal fun TargetCard(
                 }
             }
         }
-        if (panels > 1) Muted(stringResource(Res.string.sequence_mosaic, panels))
+        if (panels > 1) {
+            Muted(stringResource(Res.string.sequence_mosaic, panels))
+            DeviceRow(
+                stringResource(Res.string.sequence_panels),
+                if (target.alternates) {
+                    stringResource(Res.string.sequence_panels_alternating, target.turn)
+                } else {
+                    stringResource(Res.string.sequence_panels_in_order)
+                },
+                icon = YacanaIcons.Shuffle,
+                onClick = onPanels,
+            ) {
+                if (onPanels !=
+                    null
+                ) {
+                    Icon(YacanaIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
         if (target.exposures.isEmpty()) Muted(stringResource(Res.string.sequence_no_exposures))
         val comma = decimalComma()
+        if (target.alternates) {
+            target.exposures.forEachIndexed { index, step ->
+                val label =
+                    listOfNotNull(
+                        step.filter,
+                        stringResource(Res.string.sequence_good_per_panel, formatDecimal(step.exposureSeconds, 0, comma), step.count),
+                    ).joinToString(" · ")
+                Column(
+                    Modifier.fillMaxWidth().heightIn(min = 40.dp).let {
+                        if (onEdit !=
+                            null
+                        ) {
+                            it.clickable { onEdit(index) }
+                        } else {
+                            it
+                        }
+                    }.padding(top = 8.dp),
+                ) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Muted("${target.panels.sumOf { goodOf(step, it) }}/${step.count * panels}")
+                    }
+                    target.panels.forEach { panel ->
+                        Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Muted(stringResource(Res.string.sequence_panel_n, panel.number))
+                            Box(Modifier.weight(1f).padding(horizontal = 8.dp)) { Bar(goodOf(step, panel).toFloat() / step.count) }
+                            Text("${goodOf(step, panel)}/${step.count}", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            GoalLine(target, planned, complete)
+        }
         target.exposures.forEachIndexed { index, step ->
+            if (target.alternates) return@forEachIndexed
             val frames = stringResource(Res.string.sequence_exposures, formatDecimal(step.exposureSeconds, 0, comma), step.count)
             val label = listOfNotNull(
                 step.filter,

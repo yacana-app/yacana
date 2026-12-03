@@ -1005,6 +1005,17 @@ object YacanaIcons {
     /** Tabler's "repeat": the loop button beside Imaging's shutter. */
     val Repeat by lazy { tabler("Repeat", "M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3", "M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3") }
 
+    /** Tabler's "arrows-shuffle": a mosaic's panels taken in turns. */
+    val Shuffle by lazy {
+        tabler(
+            "ArrowsShuffle",
+            "M18 4l3 3l-3 3",
+            "M18 20l3 -3l-3 -3",
+            "M3 7h3a5 5 0 0 1 5 5a5 5 0 0 0 5 5h5",
+            "M21 7h-5a4.978 4.978 0 0 0 -3 1m-4 8a4.984 4.984 0 0 1 -3 1h-3",
+        )
+    }
+
     /** Tabler's "dots-vertical": the menu of more options in a top bar. */
     val More by lazy {
         tabler(

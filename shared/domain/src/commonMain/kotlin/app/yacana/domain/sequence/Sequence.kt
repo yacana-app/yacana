@@ -51,6 +51,12 @@ data class SkyTarget(val name: String, val raHours: Double, val decDeg: Double, 
  * are asked before each light frame inside it, with those of the blocks around it. With
  * [conditions], NINA's loop conditions, it runs again and again while all of them hold: they are
  * asked before it starts, which skips it if one does not, and after each of its items.
+ *
+ * With a [turn], a mosaic's block whose items are its panels' blocks takes them in turns instead,
+ * Yacana's own: a turn of up to that many light frames on the panel furthest behind its goal, going
+ * to it and centring it each time, and skipping the panels below the horizon. Each panel's
+ * exposures then count good frames over every night, as [MosaicProgress] keeps them, and the block
+ * ends when all of them reach their count, or at dawn.
  */
 @Serializable
 @SerialName("block")
@@ -61,6 +67,7 @@ data class Block(
     val triggers: List<Trigger> = emptyList(),
     val conditions: List<Condition> = emptyList(),
     val parallel: Boolean = false,
+    val turn: Int = 0,
 ) : SequenceItem
 
 /** NINA's Unpark Scope. */

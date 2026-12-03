@@ -1567,4 +1567,36 @@
     <string name="camera_gain_note">By profile; it comes at %1$d. Changing the gain in Imaging changes it here too.</string>
     <string name="imaging_gain_kept">Kept for every frame: the sequence, the flats, the bias and the darks take it too.</string>
     <string name="flats_gain_where">%1$s · Settings › Camera</string>
+    <string name="sequence_panels">Panels</string>
+    <string name="sequence_panels_alternating">Alternating, every %1$d frames</string>
+    <string name="sequence_panels_in_order">One after another</string>
+    <string name="sequence_good_per_panel">%1$s s · %2$d good per panel</string>
+    <string name="sequence_panel_n">Panel %1$d</string>
+    <string name="sequence_goal_tonight">Good frames from every night. Tonight ≈ %1$d more, %2$d per panel.</string>
+    <string name="sequence_goal_left">Good frames from every night. Tonight ≈ %1$d more, %2$d per panel; about %3$d left for another night.</string>
+    <string name="sequence_goal_reached">Every panel has its good frames.</string>
+    <string name="sequence_all_night">all night</string>
+    <string name="sequence_continues">%1$s won't finish tonight: it carries on another night where it left off.</string>
+    <string name="panels_title">Panels</string>
+    <string name="panels_line">In what order the mosaic's panels are taken.</string>
+    <string name="panels_in_order">One after another</string>
+    <string name="panels_alternating">Alternating</string>
+    <string name="panels_why">Alternating spreads each night's sky (transparency, Moon, height) over all the panels, so they match when you join them.</string>
+    <string name="panels_every">Change panel every</string>
+    <string name="panels_frames">frames</string>
+    <string name="panels_cost">%1$d frames of %2$s s ≈ %3$s on each panel. Each change goes to the next panel and centres it, about %4$s: %5$d % of the night.</string>
+    <string name="panels_order_note">It always goes on with the panel furthest behind, and skips any panel below your horizon until it rises.</string>
+    <string name="exposures_good_count">Good frames per panel</string>
+    <string name="exposures_in_all">≈ %1$s in all</string>
+    <string name="exposures_good_note">Frames the history discards, as under clouds, don't count. The count carries on from night to night: %1$s done.</string>
+    <string name="exposures_count_from_zero">Hold to count from zero</string>
+    <string name="run_turn">frame %1$d of %2$d of its turn</string>
+    <string name="run_good_on_panel">good on panel %1$d</string>
+    <string name="run_change_panel">Change to panel %1$d</string>
+    <string name="run_in_frames">in %1$d frames · %2$s</string>
+    <string name="run_not_counted">not counted</string>
+    <plurals name="exposures_nights">
+        <item quantity="one">about %1$d night</item>
+        <item quantity="other">about %1$d nights</item>
+    </plurals>
 </resources>

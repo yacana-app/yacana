@@ -100,7 +100,12 @@ fun Target.block(): Block {
     val panels = panels.ifEmpty { listOf(TargetPanel(1, raHours, decDeg, rotationDeg)) }
     if (panels.size == 1) return panel(name, panels.single())
     // The mosaic's own centre and rotation stay on its block, so it opens again as it was framed.
-    return Block(name, panels.map { panel("$name Panel ${it.number}", it) }, SkyTarget(name, raHours, decDeg, rotationDeg))
+    return Block(
+        name,
+        panels.map { panel("$name Panel ${it.number}", it) },
+        SkyTarget(name, raHours, decDeg, rotationDeg),
+        turn = turn.coerceAtLeast(0),
+    )
 }
 
 /**
@@ -126,7 +131,7 @@ private fun Block.simpleTarget(): Target? {
         null
     } else {
         val numbered = spots.mapIndexed { index, at -> TargetPanel(index + 1, at.raHours, at.decDeg, at.rotationDeg) }
-        Target(name, centre.raHours, centre.decDeg, centre.rotationDeg, numbered, exposures)
+        Target(name, centre.raHours, centre.decDeg, centre.rotationDeg, numbered, exposures, turn.takeIf { inner.size > 1 } ?: 0)
     }
 }
 

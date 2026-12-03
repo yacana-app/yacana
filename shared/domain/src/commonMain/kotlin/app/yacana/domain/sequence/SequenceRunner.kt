@@ -4,8 +4,10 @@
 
 package app.yacana.domain.sequence
 
+import app.yacana.domain.equipment.AltAz
 import app.yacana.domain.equipment.Connection
 import app.yacana.domain.equipment.EquipmentController
+import app.yacana.domain.equipment.HorizonLimit
 import app.yacana.domain.equipment.LINK_HICCUP
 import app.yacana.domain.equipment.linkTrouble
 import app.yacana.domain.equipment.moved
@@ -40,11 +42,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.io.files.Path
 import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -66,6 +72,10 @@ data class SequenceRun(
     val rounds: Map<List<Int>, Int> = emptyMap(),
     /** How long tonight's steps took, once measured: the night's end follows it. */
     val pace: Pace? = null,
+    /** The good frames over every night of the mosaics that alternate, as last counted. */
+    val goals: Map<GoalKey, Int> = emptyMap(),
+    /** When the mosaics that alternate stop for the night: the next astronomical dawn. */
+    val dawn: Instant? = null,
 )
 
 /**
@@ -93,6 +103,8 @@ class SequenceRunner(
     private val clock: Clock = Clock.System,
     random: Random = Random.Default,
     progressFile: Path? = null,
+    /** The good frames of the mosaics that alternate, over every night. */
+    private val mosaicProgress: MosaicProgress = MosaicProgress(),
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
     private val steps = SequenceSteps(equipment, journal, random)
@@ -117,6 +129,9 @@ class SequenceRunner(
 
     /** The last target whose frames were taken, whose folder the darks and bias of the end go to. */
     private var framed: SkyTarget? = null
+
+    /** What a turn of a mosaic does after each of its frames: count the good ones again. */
+    private var afterFrame: (() -> Unit)? = null
 
     /** The run in progress, or the last one; null before any. */
     val state: StateFlow<SequenceRun?> = mutableState.asStateFlow()
@@ -278,7 +293,16 @@ class SequenceRunner(
         var again = true
         while (again) {
             if (resuming == null) forget(path)
-            val finished = if (blockAt(path)?.parallel == true) together(path, scope) else inOrder(path, round, scope, resuming)
+            val now = blockAt(path)
+            val finished =
+                when {
+                    now?.parallel == true -> together(path, scope)
+
+                    // Turns follow the good frames over every night, so a resumed one just goes on with them.
+                    now != null && now.turn > 0 && now.panels().size > 1 -> turns(path, round, scope)
+
+                    else -> inOrder(path, round, scope, resuming)
+                }
             resuming = null
             val block = blockAt(path)
             again = finished && block != null && block.conditions.isNotEmpty()
@@ -313,6 +337,146 @@ class SequenceRunner(
             }
         }
         return !ended
+    }
+
+    /**
+     * A mosaic's block taking its panels in turns of [Block.turn] light frames: each time the panel
+     * furthest behind its goals of good frames over every night, among those above the horizon, until
+     * all of them reach their goals or no frame fits before dawn; false when one of the block's
+     * conditions ended it.
+     */
+    private suspend fun turns(path: List<Int>, round: Int, scope: Scope): Boolean {
+        blockAt(path)?.let { mosaicProgress.follow(it.goalKeys()) }
+        val dawn = nextDawn()
+        var ended = false
+        while (!ended && nextTurn(path, scope, dawn)) ended = endedAfterItem(path, round, scope)
+        return !ended
+    }
+
+    /**
+     * The next turn of the mosaic's block at [path], or a wait while its panels behind are all below
+     * the horizon; false when there is none to take: every panel has its good frames, or no frame
+     * fits before [dawn] and the rest waits for another night.
+     */
+    private suspend fun nextTurn(path: List<Int>, scope: Scope, dawn: Instant?): Boolean {
+        // The last frames judged first, so a panel's turn takes what it really lacks.
+        capture.sequenceSaved()
+        mosaicProgress.update(capture.history.frames.value)
+        change { it?.copy(goals = mosaicProgress.good.value, dawn = dawn) }
+        val block = blockAt(path)
+        val behind = block?.panels()?.filter { it.value.share() < 1.0 }.orEmpty()
+        val fits = behind.filter { fitting(it.value.shortLights().firstOrNull(), dawn) > 0 }
+        if (block == null || fits.isEmpty()) {
+            if (behind.isNotEmpty()) journal.log("sequence_turns_dawn", "name" to block?.name)
+            return false
+        }
+        val visible = fits.filter { it.value.target?.let(::aboveHorizon) == true }
+        if (visible.isEmpty()) {
+            journal.log("sequence_turns_waiting", "name" to block.name)
+            delay(ALTITUDE_POLL)
+        } else {
+            val next = visible.minWith(compareBy<IndexedValue<Block>>({ it.value.share() }, { it.index }))
+            visit(path + next.index, scope, block.turn, dawn)
+        }
+        return true
+    }
+
+    /**
+     * A turn on the panel at [path]: going to it and centring it, as its block does, then up to
+     * [turn] of its lights still short of their goals, in order, as many as fit before [dawn].
+     */
+    private suspend fun visit(path: List<Int>, outer: Scope, turn: Int, dawn: Instant?) {
+        val panel = blockAt(path) ?: return
+        val name = panel.target?.name ?: return
+        journal.log("sequence_turn", "panel" to panel.name, "frames" to turn)
+        val scope = scope(panel, outer)
+        // Each turn counts its own frames; the goals count the good ones of every night.
+        change { run -> run?.copy(done = run.done.filterKeys { it.size <= path.size || it.take(path.size) != path }) }
+        afterFrame = {
+            mosaicProgress.update(capture.history.frames.value)
+            change { it?.copy(goals = mosaicProgress.good.value) }
+        }
+        try {
+            takeTurn(panel, path, scope, turn, name, dawn)
+        } finally {
+            afterFrame = null
+        }
+    }
+
+    /** The items of the [panel] at [path] for a turn of up to [turn] lights still short of their goals. */
+    private suspend fun takeTurn(panel: Block, path: List<Int>, scope: Scope, turn: Int, name: String, dawn: Instant?) {
+        var left = turn
+        panel.items.forEachIndexed { index, item ->
+            val at = path + index
+            when {
+                item !is Exposures -> {
+                    change { it?.copy(current = at) }
+                    instruction(item, at, scope)
+                }
+
+                item.type == FrameType.Light && left > 0 -> {
+                    val frames = minOf(left, item.count - mosaicProgress.good(item.goalKey(name)), fitting(item, dawn))
+                    if (frames > 0) {
+                        change { it?.copy(current = at) }
+                        exposures(item.copy(count = frames), at, scope)
+                        left -= frames
+                    }
+                }
+            }
+        }
+    }
+
+    /** The panels of a mosaic's block, by their index in it. */
+    private fun Block.panels(): List<IndexedValue<Block>> =
+        items.withIndex().mapNotNull { (index, item) -> (item as? Block)?.takeIf { it.target != null }?.let { IndexedValue(index, it) } }
+
+    /** The goals of the lights of every panel of this block. */
+    private fun Block.goalKeys(): List<GoalKey> = panels().flatMap { (_, panel) ->
+        panel.lights().map { it.goalKey(panel.target?.name.orEmpty()) }
+    }
+
+    private fun Block.lights(): List<Exposures> = items.filterIsInstance<Exposures>().filter { it.type == FrameType.Light }
+
+    /** This panel's lights still short of their goals. */
+    private fun Block.shortLights(): List<Exposures> = lights().filter {
+        it.count > mosaicProgress.good(it.goalKey(target?.name.orEmpty()))
+    }
+
+    /** How far this panel is towards its goals, from 0 to 1: its good frames over all its lights' counts. */
+    private fun Block.share(): Double {
+        val goal = lights().sumOf { it.count }
+        if (goal <= 0) return 1.0
+        val good = lights().sumOf { minOf(it.count, mosaicProgress.good(it.goalKey(target?.name.orEmpty()))) }
+        return good.toDouble() / goal
+    }
+
+    /** How many of [step]'s frames fit before [dawn], with tonight's pace; all of them without a dawn, none without a step. */
+    private fun fitting(step: Exposures?, dawn: Instant?): Int = when {
+        step == null -> 0
+
+        dawn == null -> Int.MAX_VALUE
+
+        else -> {
+            val each = step.exposureSeconds + (state.value?.pace ?: Pace()).frameSeconds
+            ((dawn - clock.now()).inWholeMilliseconds / MILLIS_PER_SECOND / each).toInt().coerceAtLeast(0)
+        }
+    }
+
+    /** The next astronomical dawn at the profile's site, tonight's or, by day, the coming night's; null where none comes. */
+    private fun nextDawn(): Instant? {
+        val now = clock.now()
+        val site = steps.site()
+        val evening = (now - HALF_DAY).toLocalDateTime(zone()).date
+        return listOf(evening, evening.plus(1, DateTimeUnit.DAY)).firstNotNullOfOrNull { day ->
+            Ephemerides.night(day, site).astronomicalDawn?.takeIf { it > now }
+        }
+    }
+
+    /** Whether [target] is above the profile's altitude limit and its horizon now. */
+    private fun aboveHorizon(target: SkyTarget): Boolean {
+        val options = steps.connected().profile.options
+        val place = Ephemerides.place(target.position, clock.now(), steps.site())
+        return HorizonLimit(options.minAltitudeDeg, options.horizon).allows(AltAz(place.altitudeDeg, place.azimuthDeg))
     }
 
     /** Whether the block at [path] ends after an item, as one of its conditions no longer holds. */
@@ -447,6 +611,7 @@ class SequenceRunner(
             if (step.type == FrameType.Light && !interrupted) measured { frame(since(started) - settings.exposureSeconds) }
             val done = taken + index + 1
             change { it?.copy(done = it.done + (at to done)) }
+            afterFrame?.invoke()
             ditherIfDue(step, done, dither, scope)
         }
         if (step.type == FrameType.Dark) sensorTemperature()?.let { darkTemperatures[settings.darkKey()] = it }
@@ -604,6 +769,9 @@ private class Scope(
 
 /** How often the equipment's state is read. */
 private val POLL = 1.seconds
+
+/** Half a day back from now is in the day of tonight's evening, from noon to noon. */
+private val HALF_DAY = 12.hours
 
 /** How often a wait for a target's altitude looks again. */
 private val ALTITUDE_POLL = 1.minutes

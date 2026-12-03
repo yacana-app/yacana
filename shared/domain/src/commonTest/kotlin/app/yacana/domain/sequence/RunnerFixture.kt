@@ -100,6 +100,7 @@ abstract class RunnerFixture {
         clock: Clock = this@RunnerFixture.clock,
         location: Location? = null,
         solver: PlateSolver = M31Solver(),
+        mosaic: MosaicProgress = MosaicProgress(),
     ): SequenceRunner {
         val http = fakeHttp(StandardTestDispatcher(testScheduler), seestar)
         val platform =
@@ -135,7 +136,7 @@ abstract class RunnerFixture {
         val solving = PlateSolving(equipment, capture, solver, backgroundScope, journal)
         val centring = Centring(equipment, capture, solving, backgroundScope, journal, clock, settle = Duration.ZERO)
         val autofocus = Autofocus(equipment, capture, backgroundScope, journal, clock)
-        return SequenceRunner(equipment, capture, centring, autofocus, backgroundScope, journal, clock, Random(7), progress) {
+        return SequenceRunner(equipment, capture, centring, autofocus, backgroundScope, journal, clock, Random(7), progress, mosaic) {
             TimeZone.UTC
         }
     }
