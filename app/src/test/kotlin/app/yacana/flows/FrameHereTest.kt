@@ -45,4 +45,33 @@ class FrameHereTest : FlowTest() {
 
         assertEquals(4, services.targets.targets.value.last().panels.size)
     }
+
+    @Test
+    fun aMosaicIsThereAfterAVisitToAnotherSection() {
+        val services = show(Section.Sky)
+        tapIcon("Frame here")
+        tapIcon("Columns: more")
+        tapIcon("Rows: more")
+
+        tap("Equipment")
+        tap("Sky")
+        tap("Add to the sequence")
+
+        assertEquals(4, services.targets.targets.value.last().panels.size)
+    }
+
+    @Test
+    fun aMosaicIsThereAfterGoingToItAndCentring() {
+        val services = show(Section.Sky, connected = true)
+        tapIcon("Frame here")
+        tapIcon("Columns: more")
+        tapIcon("Rows: more")
+
+        // The solve measures the camera's rotation, which the framing takes.
+        tap("Go and centre")
+        tapIcon("Back")
+        tap("Add to the sequence")
+
+        assertEquals(4, services.targets.targets.value.last().panels.size)
+    }
 }

@@ -171,6 +171,60 @@ class SessionGuardTest {
     }
 
     @Test
+    fun theSequenceWaitsForACameraThatComesBackAfterTheMount() = runTest {
+        connected()
+        runner.start(lights(6))
+        delay(25.seconds)
+
+        seestar.down = true
+        delay(50.seconds)
+        val camera = seestar.values.filterKeys { it.startsWith("camera/0/") }
+        camera.keys.forEach { seestar.values.remove(it) }
+        seestar.down = false
+        delay(15.seconds)
+        // The mount answers, and the sequence still waits.
+        assertIs<Connection.Connected>(equipment.state.value.connection)
+        assertIs<GuardState.Reconnecting>(guard.state.value)
+        assertEquals(RunStatus.Paused, runner.state.value?.status)
+
+        seestar.values += camera
+        val run = runner.state.first { it?.status == RunStatus.Finished }!!
+        assertEquals(6, run.done.values.single())
+        assertTrue(!parked())
+    }
+
+    @Test
+    fun aCameraThatDoesNotComeBackStopsSafelyWithTheMountThatDid() = runTest {
+        connected()
+        runner.start(lights(20))
+        delay(15.seconds)
+
+        seestar.down = true
+        delay(50.seconds)
+        seestar.values.keys.filter { it.startsWith("camera/0/") }.forEach { seestar.values.remove(it) }
+        seestar.down = false
+        delay(3.minutes)
+
+        assertEquals(RunStatus.Stopped, runner.state.value?.status)
+        assertEquals(GuardState.SafeStop(SafeStopReason.LostLink, done = true, parked = true), guard.state.value)
+        assertTrue(parked())
+    }
+
+    @Test
+    fun aMountThatNeverParksIsAskedAgain() = runTest {
+        connected()
+        val before = seestar.onPut
+        seestar.onPut = { member, form -> if (member != "telescope/0/park") before(member, form) }
+
+        runner.start(lights(2, filter = "Ha"))
+        delay(12.minutes)
+
+        assertEquals(RunStatus.Failed, runner.state.value?.status)
+        assertTrue(seestar.puts.count { it.first == "telescope/0/park" } >= 2)
+        assertTrue("safe_stop_error" in events)
+    }
+
+    @Test
     fun aSeestarSlowToAnswerForAFewSecondsIsNotALostLink() = runTest {
         connected()
         runner.start(lights(6))

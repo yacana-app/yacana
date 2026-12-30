@@ -9,13 +9,15 @@ import app.yacana.domain.equipment.EquipmentController
 import app.yacana.domain.equipment.linkLost
 import app.yacana.domain.equipment.linkTrouble
 import app.yacana.domain.imaging.CaptureController
+import app.yacana.domain.profile.DeviceRole
 import app.yacana.domain.profile.SafetyOptions
 import app.yacana.domain.sequence.RunStatus
 import app.yacana.domain.sequence.SequenceRun
 import app.yacana.domain.sequence.SequenceRunner
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,10 +63,10 @@ sealed interface GuardState {
 /**
  * The session's guard, every second while the app runs:
  * - When the mount or the camera stops answering, it puts the sequence in a safe pause and
- *   reconnects every [retry]. Back in time, the sequence goes on; after the profile's wait, or with
- *   a sequence that failed on its own, or with the phone's battery low, it stops safely: the
- *   exposure stops and the mount parks, or stops tracking, as the profile says, as soon as the
- *   link is there to do it.
+ *   reconnects every [retry]. Back in time, with all the devices it had, the sequence goes on;
+ *   after the profile's wait, or with a sequence that failed on its own, or with the phone's battery
+ *   low, it stops safely: the exposure stops and the mount parks, or stops tracking, as the profile
+ *   says, as soon as the link is there to do it.
  * - Without a sequence it only reconnects.
  */
 class SessionGuard(
@@ -81,6 +83,9 @@ class SessionGuard(
     private val now = Channel<Unit>(Channel.CONFLATED)
     private var nextAttempt: Instant? = null
     private var handled: SequenceRun? = null
+
+    /** The devices there were when the link was lost, which a sequence waits for: one can take longer than the others to come back. */
+    private var before: Set<DeviceRole> = emptySet()
 
     val state: StateFlow<GuardState> = mutableState.asStateFlow()
 
@@ -118,7 +123,10 @@ class SessionGuard(
         val running = run?.status == RunStatus.Running || run?.status == RunStatus.Paused
         val percent = battery.percent()
         when {
-            connected.linkLost(clock.now()) -> lost(running)
+            connected.linkLost(clock.now()) -> {
+                before = connected.roles
+                lost(running)
+            }
 
             // Paused by a step that failed as the link stumbled, not by hand: once it answers well, it goes on.
             run?.status == RunStatus.Paused && run.error != null && !connected.linkTrouble(clock.now()) -> {
@@ -168,7 +176,8 @@ class SessionGuard(
             nextAttempt.let { it == null || clock.now() >= it } -> {
                 val attempt = current.attempt + 1
                 mutableState.value = current.copy(attempt = attempt)
-                if (equipment.reconnect()) {
+                // A sequence needs all it had: going on without the camera, still to come back, would fail it.
+                if (equipment.reconnect() && (stopAt == null || missing().isEmpty())) {
                     journal.log("link_back", "attempts" to attempt)
                     mutableState.value = GuardState.Watching
                     // A run paused by hand, with no reason, stays paused.
@@ -180,6 +189,10 @@ class SessionGuard(
         }
     }
 
+    /** The devices there were when the link was lost and are not connected now. */
+    private fun missing(): Set<DeviceRole> =
+        before - (equipment.state.value.connection as? Connection.Connected)?.equipment?.roles.orEmpty()
+
     private suspend fun startSafeStop(reason: SafeStopReason) {
         journal.log("safe_stop_needed", "reason" to reason.name)
         mutableState.value = GuardState.SafeStop(reason, done = false, parked = false)
@@ -190,7 +203,7 @@ class SessionGuard(
     @Suppress("TooGenericExceptionCaught") // Whatever fails, the next tick tries again.
     private suspend fun safeStop(reason: SafeStopReason) {
         val connected = (equipment.state.value.connection as? Connection.Connected)?.equipment
-        if (connected == null || connected.linkLost(clock.now())) {
+        if (connected == null || connected.linkLost(clock.now()) || DeviceRole.Mount in missing()) {
             if (nextAttempt.let { it == null || clock.now() >= it }) {
                 nextAttempt = clock.now() + retry
                 equipment.reconnect()
@@ -204,9 +217,8 @@ class SessionGuard(
             if (park) mount?.parkAndWait() else mount?.setTracking(false)
             journal.log("safe_stop", "reason" to reason.name, "parked" to park)
             mutableState.value = GuardState.SafeStop(reason, done = true, parked = park)
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
             journal.log("safe_stop_error", "reason" to e.message)
         }
     }

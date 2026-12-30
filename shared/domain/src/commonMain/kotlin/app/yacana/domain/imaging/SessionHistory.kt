@@ -49,9 +49,10 @@ class SessionHistory {
 
 /**
  * [frames] with the light frames that have far fewer stars or more background than the median of
- * the frames like them (the same filter, exposure, gain and binning) marked: under half the stars,
- * or the background more than 5 MADs above. Each kind of frame is judged from its fifth frame on,
- * and again as more come, since the median moves with them.
+ * the frames like them (the same target, filter, exposure, gain and binning) marked: under half the
+ * stars, or the background more than 5 MADs above. A galaxy's field has far fewer stars than one in
+ * the Milky Way, so each target is judged by its own. Each kind of frame is judged from its fifth
+ * frame on, and again as more come, since the median moves with them.
  */
 internal fun judged(frames: List<HistoryFrame>): List<HistoryFrame> {
     val references =
@@ -65,9 +66,16 @@ internal fun judged(frames: List<HistoryFrame>): List<HistoryFrame> {
     return frames.map { frame -> frame.copy(discarded = references[frame.kind]?.reasonFor(frame)) }
 }
 
-private data class Kind(val type: FrameType, val filter: String?, val exposureSeconds: Double, val gain: Int?, val binning: Int)
+private data class Kind(
+    val type: FrameType,
+    val target: String?,
+    val filter: String?,
+    val exposureSeconds: Double,
+    val gain: Int?,
+    val binning: Int,
+)
 
-private val HistoryFrame.kind get() = Kind(type, filter, exposureSeconds, gain, binning)
+private val HistoryFrame.kind get() = Kind(type, target, filter, exposureSeconds, gain, binning)
 
 private class Reference(val stars: Double, val background: Double, val mad: Double) {
     fun reasonFor(frame: HistoryFrame): DiscardReason? {

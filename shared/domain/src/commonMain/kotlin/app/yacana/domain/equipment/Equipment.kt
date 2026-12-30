@@ -189,6 +189,9 @@ class ConnectedEquipment internal constructor(
     private val onRelease: () -> Unit = {},
     private val onDisconnect: suspend () -> Unit,
 ) {
+    /** The profile's devices that are connected. */
+    val roles: Set<DeviceRole> get() = profile.devices.byRole().keys - failures.keys
+
     /** Stops reading the devices and disconnects them. */
     suspend fun disconnect() = onDisconnect()
 

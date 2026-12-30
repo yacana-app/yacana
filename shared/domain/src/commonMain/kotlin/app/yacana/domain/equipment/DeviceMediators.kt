@@ -21,7 +21,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -90,7 +89,7 @@ class FocuserMediator internal constructor(val focuser: Focuser, val info: Focus
     }
 
     private suspend fun awaitStop() {
-        withTimeout(MOVE_TIMEOUT) {
+        within(MOVE_TIMEOUT, "The focuser did not stop in time") {
             while (focuser.isMoving()) delay(MOVE_POLL)
         }
         poller.refresh()

@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manuel d'utilisation · version 1.0.5**
+**Manuel d'utilisation · version 1.1.0**
 
 # Toute la nuit, depuis votre téléphone
 
@@ -931,7 +931,7 @@ L'historique liste chaque image enregistrée pendant cette session avec sa quali
 
 - **Le graphique :** le HFR de chaque image en ligne et ses étoiles en barres, avec **AF** là où un autofocus a eu lieu.
 - **La liste,** la plus récente d'abord : numéro, heure, filtre et pose, HFR et étoiles.
-- **Les images écartées** ont beaucoup moins d'étoiles ou un fond beaucoup plus lumineux que la médiane de la session, et disent pourquoi : *nuages*, *peu d'étoiles* ou *fond lumineux*. Elles restent enregistrées sur le disque ; seuls l'empilement et le bilan les excluent.
+- **Les images écartées** ont beaucoup moins d'étoiles ou un fond beaucoup plus lumineux que la médiane des images de la même cible, et disent pourquoi : *nuages*, *peu d'étoiles* ou *fond lumineux*. Elles restent enregistrées sur le disque ; seuls l'empilement et le bilan les excluent.
 
 L'icône de filtre en haut n'affiche que les images écartées. Ouvrez l'historique depuis la vignette à côté du bouton rond d'Imagerie.
 
@@ -1282,7 +1282,7 @@ Si le matériel ne répond plus, la séquence passe en **pause de sécurité** 
 - **Détails** ouvre Équipement.
 - **Appui long pour arrêter** met fin à la séquence.
 
-Vérifiez que le téléphone est toujours sur le WiFi du matériel et que le matériel est alimenté. Quand la liaison revient, la séquence continue, et le journal enregistre combien de temps elle a été perdue.
+Vérifiez que le téléphone est toujours sur le WiFi du matériel et que le matériel est alimenté. Quand la liaison revient avec tous les appareils, la séquence continue, et le journal enregistre combien de temps elle a été perdue.
 
 ### Arrêt de sécurité
 
@@ -1689,6 +1689,6 @@ Les photos du ciel ne font pas partie de l'app. Vous les téléchargez depuis le
 
 ---
 
-Manuel d'utilisation de Yacana, pour la version 1.0.5. Les écrans sont les captures de référence de l'app elle-même ; les photos du ciel qu'ils contiennent viennent du cache DSS de N.I.N.A., et l'empilement de M 31 compte 544 images de 20 s prises avec un Seestar S50 Pro et traitées ensuite.
+Manuel d'utilisation de Yacana, pour la version 1.1.0. Les écrans sont les captures de référence de l'app elle-même ; les photos du ciel qu'ils contiennent viennent du cache DSS de N.I.N.A., et l'empilement de M 31 compte 544 images de 20 s prises avec un Seestar S50 Pro et traitées ensuite.
 
 Vous avez trouvé une erreur ou un manque ? Ouvrez un ticket sur le [gestionnaire de tickets du projet](https://github.com/yacana-app/yacana/issues).

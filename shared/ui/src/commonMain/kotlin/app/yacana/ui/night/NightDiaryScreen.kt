@@ -47,14 +47,16 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * "Night · diary": what happened tonight, each centring, autofocus, pause, reconnection or
- * stop with its time and reason, and the discarded lights; read back from the session journal.
+ * "Night · diary": what happened in the night of the last run, or tonight without one, each
+ * centring, autofocus, pause, reconnection or stop with its time and reason, and the discarded
+ * lights; read back from the session journal.
  */
 @Composable
 fun NightDiaryScreen(services: AppServices) {
     val frames by services.capture.history.frames.collectAsState()
     val zone = services.zone()
-    val evening = evening(services.clock.now(), zone)
+    val run by services.sequence.state.collectAsState()
+    val evening = evening(run?.started ?: services.clock.now(), zone)
     val diary = rememberDiary(services.journal, frames, nightStart(evening, zone))
     val lines = diary.mapNotNull { event -> event.line()?.let { event to it } }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

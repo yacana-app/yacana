@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Erabiltzailearen eskuliburua · 1.0.5 bertsioa**
+**Erabiltzailearen eskuliburua · 1.1.0 bertsioa**
 
 # Gau osoa, zure mugikorretik
 
@@ -931,7 +931,7 @@ Historiak saio honetan gordetako argazki guztiak zerrendatzen ditu, bakoitzaren 
 
 - **Grafikoa:** argazki bakoitzaren HFRa lerro gisa eta haren izarrak barra gisa, **AF** foku automatiko bat egin den lekuan.
 - **Zerrenda,** berrienak lehenik: zenbakia, ordua, iragazkia eta esposizioa, HFRa eta izarrak.
-- **Baztertutako argazkiek** saioaren medianak baino izar askoz gutxiago edo hondo askoz argiagoa dute, eta zergatik esaten dute: *hodeiak*, *izar gutxi* edo *hondo argia*. Diskoan gordeta geratzen dira; pilaketak eta laburpenak bakarrik uzten dituzte kanpoan.
+- **Baztertutako argazkiek** objektu bereko argazkien medianak baino izar askoz gutxiago edo hondo askoz argiagoa dute, eta zergatik esaten dute: *hodeiak*, *izar gutxi* edo *hondo argia*. Diskoan gordeta geratzen dira; pilaketak eta laburpenak bakarrik uzten dituzte kanpoan.
 
 Goiko iragazkiaren ikonoak baztertutako argazkiak soilik erakusten ditu. Ireki historia Irudia ataleko botoi biribilaren ondoko miniaturatik.
 
@@ -1282,7 +1282,7 @@ Ekipoak erantzuteari uzten badio, sekuentzia **pausa segurura** pasatzen da: esp
 - **Xehetasunak** botoiak Ekipoa irekitzen du.
 - **Eduki sakatuta gelditzeko** botoiak sekuentzia amaitzen du.
 
-Egiaztatu mugikorra oraindik ekipoaren WiFian dagoela eta ekipoak elikadura duela. Lotura itzultzen denean, sekuentziak jarraitu egiten du, eta egunerokoak zenbat denboraz galdu zen erregistratzen du.
+Egiaztatu mugikorra oraindik ekipoaren WiFian dagoela eta ekipoak elikadura duela. Gailu guztiekiko lotura itzultzen denean, sekuentziak jarraitu egiten du, eta egunerokoak zenbat denboraz galdu zen erregistratzen du.
 
 ### Gelditze segurua
 
@@ -1689,6 +1689,6 @@ Zeruko argazkiak ez dira aplikazioaren parte. N.I.N.A.-ren webgunetik deskargatz
 
 ---
 
-Yacanaren erabiltzailearen eskuliburua, 1.0.5 bertsiorako. Pantailak aplikazioaren beraren erreferentziako pantaila-argazkiak dira; haietako zeruko argazkiak N.I.N.A.-ren DSS cachekoak dira, eta M 31ren pilaketa Seestar S50 Pro batekin ateratako 20 s-ko 544 argazkik osatzen dute, gero prozesatuta.
+Yacanaren erabiltzailearen eskuliburua, 1.1.0 bertsiorako. Pantailak aplikazioaren beraren erreferentziako pantaila-argazkiak dira; haietako zeruko argazkiak N.I.N.A.-ren DSS cachekoak dira, eta M 31ren pilaketa Seestar S50 Pro batekin ateratako 20 s-ko 544 argazkik osatzen dute, gero prozesatuta.
 
 Zerbait oker edo falta dela ikusi duzu? Ireki gai bat [proiektuaren arazoen jarraipen-sisteman](https://github.com/yacana-app/yacana/issues).

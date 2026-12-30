@@ -215,6 +215,8 @@ class LiveStacking(
             } finally {
                 mutableState.update { it.copy(adding = false) }
             } ?: return
+        // The stack's first frame, or the one that took the place of a first one taken through a cloud.
+        if (addition.added && addition.frames == 1) first = capture
         val info = withContext(Dispatchers.Default) { current.info() }
         val used =
             StackCalibration(

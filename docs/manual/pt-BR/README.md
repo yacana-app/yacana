@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manual do usuário · versão 1.0.5**
+**Manual do usuário · versão 1.1.0**
 
 # A noite inteira, do seu celular
 
@@ -931,7 +931,7 @@ O histórico lista cada imagem salva nesta sessão com sua qualidade e marca as 
 
 - **O gráfico:** o HFR de cada imagem como uma linha e suas estrelas como barras, com **AF** onde houve um autofoco.
 - **A lista,** da mais recente para a mais antiga: número, hora, filtro e exposição, HFR e estrelas.
-- **As imagens descartadas** têm muito menos estrelas ou um fundo muito mais claro que a mediana da sessão, e dizem por quê: *nuvens*, *poucas estrelas* ou *fundo claro*. Elas continuam salvas no disco; só o empilhamento e o resumo as deixam de fora.
+- **As imagens descartadas** têm muito menos estrelas ou um fundo muito mais claro que a mediana das imagens do mesmo objeto, e dizem por quê: *nuvens*, *poucas estrelas* ou *fundo claro*. Elas continuam salvas no disco; só o empilhamento e o resumo as deixam de fora.
 
 O ícone de filtro no topo mostra só as imagens descartadas. Abra o histórico pela miniatura ao lado do botão redondo de Imagem.
 
@@ -1282,7 +1282,7 @@ Se o equipamento parar de responder, a sequência entra em **pausa segura**: a e
 - **Detalhes** abre Equipamento.
 - **Mantenha pressionado para parar** encerra a sequência.
 
-Confirme que o celular continua no WiFi do equipamento e que o equipamento tem energia. Quando a conexão volta, a sequência continua, e o diário registra quanto tempo ela ficou perdida.
+Confirme que o celular continua no WiFi do equipamento e que o equipamento tem energia. Quando a conexão com todos os dispositivos volta, a sequência continua, e o diário registra quanto tempo ela ficou perdida.
 
 ### Parada segura
 
@@ -1689,6 +1689,6 @@ As fotos do céu não fazem parte do app. Você as baixa do site do N.I.N.A. ou 
 
 ---
 
-Manual do usuário de Yacana, para a versão 1.0.5. As telas são as capturas de referência do próprio app; as fotos do céu nelas são do cache DSS do N.I.N.A., e o empilhamento de M 31 tem 544 imagens de 20 s capturadas com um Seestar S50 Pro e processadas depois.
+Manual do usuário de Yacana, para a versão 1.1.0. As telas são as capturas de referência do próprio app; as fotos do céu nelas são do cache DSS do N.I.N.A., e o empilhamento de M 31 tem 544 imagens de 20 s capturadas com um Seestar S50 Pro e processadas depois.
 
 Encontrou algo errado ou faltando? Abra um relato no [rastreador de problemas do projeto](https://github.com/yacana-app/yacana/issues).

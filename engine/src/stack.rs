@@ -153,8 +153,9 @@ impl LiveStack {
     /// Adds `image`, whose `stars` the app found, `exposure_seconds` long, calibrated with
     /// `dark`, a master dark of its exposure, and `flat`, the master flat of its filter, when
     /// given and of its size. The first frame sets the grid; a later one goes in only if its stars
-    /// match the first one's. Blocks for a fraction of a second to a couple of seconds: call it
-    /// off the main thread.
+    /// match the first one's. A first frame alone gives way to one that does not match it with more
+    /// than twice its stars: it was taken through a cloud, and would refuse the whole night. Blocks
+    /// for a fraction of a second to a couple of seconds: call it off the main thread.
     pub fn add(
         &self,
         image: Arc<Image>,
@@ -169,37 +170,33 @@ impl LiveStack {
         let dark = dark.as_ref().map(|d| d.state.lock().unwrap());
         let flat = flat.as_ref().map(|f| f.state.lock().unwrap());
         let (planes, dark, flat) = Planes::of(&image, dark.as_deref(), flat.as_deref());
-        let Some(state) = guard.as_mut() else {
-            let state = State::first(&planes, stars, exposure_seconds);
-            let frames = state.frames;
-            *guard = Some(state);
-            return StackAddition {
-                added: true,
-                frames,
-                rotation_deg: 0.0,
-                shift_px: 0.0,
-                matched_stars: 0,
-                dark,
-                flat,
-            };
-        };
-        let refused = |matched| StackAddition {
-            added: false,
-            frames: state.frames,
+        let unaligned = |added, frames| StackAddition {
+            added,
+            frames,
             rotation_deg: 0.0,
             shift_px: 0.0,
-            matched_stars: matched,
+            matched_stars: 0,
             dark,
             flat,
+        };
+        let Some(state) = guard.as_mut() else {
+            *guard = Some(State::first(&planes, stars, exposure_seconds));
+            return unaligned(true, 1);
         };
         if planes.width != state.width
             || planes.height != state.height
             || planes.channels != state.channels
         {
-            return refused(0);
+            return unaligned(false, state.frames);
         }
         let Some((transform, matched)) = align(&state.reference, &state.triangles, &stars) else {
-            return refused(0);
+            // As many stars as a reference keeps: a first frame with all it can is never replaced.
+            let clearer = stars.len().min(REFERENCE_STARS) > 2 * state.reference.len();
+            if state.frames > 1 || !clearer {
+                return unaligned(false, state.frames);
+            }
+            *state = State::first(&planes, stars, exposure_seconds);
+            return unaligned(true, 1);
         };
         state.accumulate(&planes, &transform);
         state.exposure_seconds += exposure_seconds;
@@ -1438,6 +1435,32 @@ mod tests {
             (row - mean).abs() < 120.0,
             "row at {row}, background at {mean}"
         );
+    }
+
+    #[test]
+    fn a_first_frame_through_a_cloud_gives_way_to_a_clear_one() {
+        let size = 300;
+        let clear = field(40, size as f64, size as f64, 3);
+        let add = |stack: &LiveStack, stars: &[StackStar], noise| {
+            let image = Arc::new(frame(stars, size, noise, false));
+            stack.add(image, stars.to_vec(), 10.0, None, None)
+        };
+        // Without a star to align on, or with a few that match nothing.
+        for cloudy in [vec![], field(8, size as f64, size as f64, 99)] {
+            let stack = LiveStack::default();
+            assert!(add(&stack, &cloudy, 1).added);
+            let cleared = add(&stack, &clear, 2);
+            assert!(cleared.added);
+            assert_eq!(cleared.frames, 1);
+            let next = add(&stack, &clear, 3);
+            assert!(next.added);
+            assert_eq!(next.frames, 2);
+            assert_eq!(stack.info().exposure_seconds, 20.0);
+            // A cloud later on does not start it again, nor does another field.
+            assert!(!add(&stack, &cloudy, 4).added);
+            assert!(!add(&stack, &field(90, size as f64, size as f64, 7), 5).added);
+            assert_eq!(stack.info().frames, 2);
+        }
     }
 
     #[test]

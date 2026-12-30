@@ -33,6 +33,9 @@ class SkyBrowsing(private val file: Path? = null) {
 
     val filters: StateFlow<AtlasFilters> = chosen.asStateFlow()
 
+    /** The framing under way and the object it is of, for another section not to lose it; only while the app is open. */
+    var framing: Pair<SkyObject, Framing>? = null
+
     /** The map is now at [place]; [save] keeps it in the file. */
     fun moveTo(place: MapPlace) {
         places.value = place

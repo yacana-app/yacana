@@ -46,6 +46,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 import java.nio.file.Files
+import kotlin.time.Instant
 
 /**
  * What the app does when it is touched: the whole app, as the screenshots draw it, with
@@ -74,6 +75,11 @@ abstract class FlowTest {
         synchronized(seestar.puts) {
             seestar.puts.any { (sentMember, form) -> sentMember == member && (parameter == null || form[parameter] == value) }
         }
+    }
+
+    /** Moves the app's clock to [time], for what is drawn from now on. */
+    protected fun now(time: Instant) {
+        app.now = time
     }
 
     /** How many times the session log was exported. */

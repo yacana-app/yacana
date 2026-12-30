@@ -10,6 +10,7 @@ import app.yacana.domain.equipment.ConnectedEquipment
 import app.yacana.domain.equipment.Connection
 import app.yacana.domain.equipment.EquipmentController
 import app.yacana.domain.equipment.FlatPanelMediator
+import app.yacana.domain.equipment.within
 import app.yacana.domain.imaging.CaptureController
 import app.yacana.domain.imaging.CaptureSettings
 import app.yacana.domain.imaging.DARK_FILTER
@@ -25,7 +26,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.minutes
 
@@ -239,7 +239,7 @@ private fun EquipmentController.connected(): ConnectedEquipment? = (state.value.
 
 /** Closes the cover and turns the light on at [brightness], waiting for each. */
 private suspend fun prepare(panel: FlatPanelMediator, brightness: Int) {
-    withTimeout(PANEL_TIMEOUT) {
+    within(PANEL_TIMEOUT, "The flat panel was not ready in time") {
         if (panel.state.value.value?.cover != CoverStatus.NotPresent) {
             panel.close()
             panel.state.first { it.value?.cover == CoverStatus.Closed || it.value?.cover == CoverStatus.NotPresent }

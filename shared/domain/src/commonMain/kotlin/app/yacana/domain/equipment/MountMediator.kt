@@ -14,8 +14,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withTimeout
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -68,10 +68,15 @@ class MountMediator internal constructor(
     /** Goes to [position], in the mount's system, and returns once the mount has stopped slewing. */
     suspend fun goToAndWait(position: SkyPosition, timeout: Duration = SLEW_TIMEOUT) {
         goTo(position.raHours, position.decDeg)
-        withTimeout(timeout) {
+        within(timeout, "The mount did not finish its GoTo in time") {
             while (telescope.slewing()) delay(SLEW_POLL)
         }
         poller.refresh()
+    }
+
+    /** Returns once the mount is no longer seen slewing, as after a GoTo that failed on the way. */
+    suspend fun awaitStill() = within(SLEW_TIMEOUT, "The mount did not finish its GoTo in time") {
+        state.first { it.value?.slewing != true }
     }
 
     /** Where the mount says it points, now, in its own system. */
@@ -100,7 +105,7 @@ class MountMediator internal constructor(
     /** Parks, and returns once the mount says it is parked. */
     suspend fun parkAndWait(timeout: Duration = SLEW_TIMEOUT) {
         park()
-        withTimeout(timeout) {
+        within(timeout, "The mount did not park in time") {
             while (!telescope.atPark()) delay(SLEW_POLL)
         }
         poller.refresh()
@@ -109,7 +114,7 @@ class MountMediator internal constructor(
     /** Unparks, and returns once the mount says it is no longer parked. */
     suspend fun unparkAndWait(timeout: Duration = SLEW_TIMEOUT) {
         unpark()
-        withTimeout(timeout) {
+        within(timeout, "The mount did not unpark in time") {
             while (telescope.atPark()) delay(SLEW_POLL)
         }
         poller.refresh()
@@ -119,7 +124,7 @@ class MountMediator internal constructor(
     suspend fun pulseGuide(direction: GuideDirection, duration: Duration) {
         telescope.pulseGuide(direction, duration)
         delay(duration)
-        withTimeout(duration + SLEW_TIMEOUT) {
+        within(duration + SLEW_TIMEOUT, "The mount did not finish its guide pulse in time") {
             while (telescope.isPulseGuiding()) delay(PULSE_POLL)
         }
     }
