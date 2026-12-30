@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manual d'usuari · versió 1.0.5**
+**Manual d'usuari · versió 1.1.0**
 
 # Tota la nit, des del teu mòbil
 
@@ -931,7 +931,7 @@ L'historial llista cada presa desada en aquesta sessió amb la seva qualitat, i 
 
 - **El gràfic:** l'HFR de cada presa com a línia i les seves estrelles com a barres, amb **AF** on s'ha fet un autoenfocament.
 - **La llista,** les més noves primer: número, hora, filtre i exposició, HFR i estrelles.
-- **Les preses descartades** tenen moltes menys estrelles o un fons molt més brillant que la mediana de la sessió, i diuen per què: *núvols*, *poques estrelles* o *fons brillant*. Continuen desades al disc; només l'apilat i el resum les deixen fora.
+- **Les preses descartades** tenen moltes menys estrelles o un fons molt més brillant que la mediana de les preses del mateix objecte, i diuen per què: *núvols*, *poques estrelles* o *fons brillant*. Continuen desades al disc; només l'apilat i el resum les deixen fora.
 
 La icona del filtre de dalt mostra només les preses descartades. Obre l'historial des de la miniatura que hi ha al costat del botó rodó d'Imatge.
 
@@ -1282,7 +1282,7 @@ Si l'equip deixa de respondre, la seqüència entra en **pausa segura**: l'expos
 - **Detalls** obre Equip.
 - **Mantén premut per aturar** acaba la seqüència.
 
-Comprova que el mòbil continua a la WiFi de l'equip i que l'equip té alimentació. Quan la connexió torna, la seqüència continua, i el diari registra quant de temps s'ha perdut.
+Comprova que el mòbil continua a la WiFi de l'equip i que l'equip té alimentació. Quan la connexió torna amb tots els dispositius, la seqüència continua, i el diari registra quant de temps s'ha perdut.
 
 ### Aturada segura
 
@@ -1689,6 +1689,6 @@ Les fotos del cel no formen part de l'app. Les baixes del web de N.I.N.A. o les 
 
 ---
 
-Manual d'usuari de Yacana, per a la versió 1.0.5. Les pantalles són les captures de referència de la mateixa app; les fotos del cel que s'hi veuen són de la memòria cau DSS de N.I.N.A., i l'apilat de M 31 són 544 preses de 20 s fetes amb un Seestar S50 Pro i processades després.
+Manual d'usuari de Yacana, per a la versió 1.1.0. Les pantalles són les captures de referència de la mateixa app; les fotos del cel que s'hi veuen són de la memòria cau DSS de N.I.N.A., i l'apilat de M 31 són 544 preses de 20 s fetes amb un Seestar S50 Pro i processades després.
 
 Has trobat alguna cosa incorrecta o que hi falta? Obre una incidència al [gestor d'incidències del projecte](https://github.com/yacana-app/yacana/issues).

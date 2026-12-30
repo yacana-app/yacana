@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**User manual · version 1.0.5**
+**User manual · version 1.1.0**
 
 # The whole night, from your phone
 
@@ -931,7 +931,7 @@ The history lists every frame saved this session with its quality, and marks the
 
 - **The chart:** each frame's HFR as a line and its stars as bars, with **AF** where an autofocus ran.
 - **The list,** newest first: number, time, filter and exposure, HFR and stars.
-- **Discarded frames** have far fewer stars or a much brighter background than the session's median, and say why: *clouds*, *few stars* or *bright background*. They stay saved on disk; only the stack and the summary leave them out.
+- **Discarded frames** have far fewer stars or a much brighter background than the median of the same target's frames, and say why: *clouds*, *few stars* or *bright background*. They stay saved on disk; only the stack and the summary leave them out.
 
 The filter icon at the top shows only the discarded frames. Open the history from the thumbnail next to Imaging's round button.
 
@@ -1282,7 +1282,7 @@ If the equipment stops answering, the sequence goes into a **safe pause**: the e
 - **Details** opens Equipment.
 - **Hold to stop** ends the sequence.
 
-Check that the phone is still on the equipment's WiFi and that the equipment has power. When the link comes back, the sequence goes on, and the diary records how long it was lost.
+Check that the phone is still on the equipment's WiFi and that the equipment has power. When the link comes back with every device, the sequence goes on, and the diary records how long it was lost.
 
 ### Safe stop
 
@@ -1689,6 +1689,6 @@ The sky photos are not part of the app. You download them from N.I.N.A.'s site o
 
 ---
 
-Yacana user manual, for version 1.0.5. The screens are the app's own reference screenshots; the sky photos in them are from N.I.N.A.'s DSS cache, and the stack of M 31 is 544 frames of 20 s taken with a Seestar S50 Pro and processed afterwards.
+Yacana user manual, for version 1.1.0. The screens are the app's own reference screenshots; the sky photos in them are from N.I.N.A.'s DSS cache, and the stack of M 31 is 544 frames of 20 s taken with a Seestar S50 Pro and processed afterwards.
 
 Found something that is wrong or missing? Open an issue on the [project's issue tracker](https://github.com/yacana-app/yacana/issues).

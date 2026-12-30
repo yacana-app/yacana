@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Benutzerhandbuch · Version 1.0.5**
+**Benutzerhandbuch · Version 1.1.0**
 
 # Die ganze Nacht, vom Handy aus
 
@@ -931,7 +931,7 @@ Der Verlauf listet jede in dieser Session gespeicherte Aufnahme mit ihrer Qualit
 
 - **Das Diagramm:** der HFR jeder Aufnahme als Linie und ihre Sterne als Balken, mit **AF**, wo ein Autofokus lief.
 - **Die Liste,** neueste zuerst: Nummer, Uhrzeit, Filter und Belichtung, HFR und Sterne.
-- **Verworfene Aufnahmen** haben deutlich weniger Sterne oder einen viel helleren Hintergrund als der Median der Session und sagen warum: *Wolken*, *wenige Sterne* oder *heller Hintergrund*. Sie bleiben gespeichert; nur der Stack und die Zusammenfassung lassen sie weg.
+- **Verworfene Aufnahmen** haben deutlich weniger Sterne oder einen viel helleren Hintergrund als der Median der Aufnahmen desselben Objekts und sagen warum: *Wolken*, *wenige Sterne* oder *heller Hintergrund*. Sie bleiben gespeichert; nur der Stack und die Zusammenfassung lassen sie weg.
 
 Das Filtersymbol oben zeigt nur die verworfenen Aufnahmen. Öffne den Verlauf über das Miniaturbild neben der runden Schaltfläche unter Aufnahme.
 
@@ -1282,7 +1282,7 @@ Antwortet die Ausrüstung nicht mehr, geht die Sequenz in eine **sichere Pause**
 - **Details** öffnet Ausrüstung.
 - **Gedrückt halten zum Stoppen** beendet die Sequenz.
 
-Prüfe, ob das Handy noch im WLAN der Ausrüstung ist und ob die Ausrüstung Strom hat. Kommt die Verbindung zurück, geht die Sequenz weiter, und das Tagebuch hält fest, wie lange sie weg war.
+Prüfe, ob das Handy noch im WLAN der Ausrüstung ist und ob die Ausrüstung Strom hat. Kommt die Verbindung mit allen Geräten zurück, geht die Sequenz weiter, und das Tagebuch hält fest, wie lange sie weg war.
 
 ### Sicherer Stopp
 
@@ -1689,6 +1689,6 @@ Die Himmelsfotos sind nicht Teil der App. Du lädst sie von der Website von N.I.
 
 ---
 
-Benutzerhandbuch für Yacana, für Version 1.0.5. Die Bildschirme sind die eigenen Referenz-Screenshots der App; die Himmelsfotos darin stammen aus dem DSS-Cache von N.I.N.A., und der Stack von M 31 besteht aus 544 Aufnahmen zu 20 s, aufgenommen mit einem Seestar S50 Pro und nachträglich bearbeitet.
+Benutzerhandbuch für Yacana, für Version 1.1.0. Die Bildschirme sind die eigenen Referenz-Screenshots der App; die Himmelsfotos darin stammen aus dem DSS-Cache von N.I.N.A., und der Stack von M 31 besteht aus 544 Aufnahmen zu 20 s, aufgenommen mit einem Seestar S50 Pro und nachträglich bearbeitet.
 
 Ist etwas falsch oder fehlt etwas? Eröffne ein Issue im [Issue-Tracker des Projekts](https://github.com/yacana-app/yacana/issues).

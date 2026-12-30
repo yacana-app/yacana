@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manuale utente · versione 1.0.5**
+**Manuale utente · versione 1.1.0**
 
 # Tutta la notte, dal tuo telefono
 
@@ -931,7 +931,7 @@ La cronologia elenca ogni posa salvata in questa sessione con la sua qualità, e
 
 - **Il grafico:** l'HFR di ogni posa come linea e le sue stelle come barre, con **AF** dove è stato eseguito un autofocus.
 - **L'elenco,** dalla più recente: numero, ora, filtro ed esposizione, HFR e stelle.
-- **Le pose scartate** hanno molte meno stelle o un fondo molto più chiaro della mediana della sessione, e dicono perché: *nuvole*, *poche stelle* o *fondo chiaro*. Restano salvate su disco; solo lo stack e il riepilogo le lasciano fuori.
+- **Le pose scartate** hanno molte meno stelle o un fondo molto più chiaro della mediana delle pose dello stesso oggetto, e dicono perché: *nuvole*, *poche stelle* o *fondo chiaro*. Restano salvate su disco; solo lo stack e il riepilogo le lasciano fuori.
 
 L'icona del filtro in alto mostra solo le pose scartate. Apri la cronologia dalla miniatura accanto al pulsante rotondo di Ripresa.
 
@@ -1282,7 +1282,7 @@ Se l'attrezzatura smette di rispondere, la sequenza entra in **pausa sicura**: l
 - **Dettagli** apre Attrezzatura.
 - **Tieni premuto per fermare** termina la sequenza.
 
-Controlla che il telefono sia ancora sul WiFi dell'attrezzatura e che l'attrezzatura sia alimentata. Quando il collegamento torna, la sequenza continua, e il diario registra per quanto tempo è stato perso.
+Controlla che il telefono sia ancora sul WiFi dell'attrezzatura e che l'attrezzatura sia alimentata. Quando il collegamento torna con tutti i dispositivi, la sequenza continua, e il diario registra per quanto tempo è stato perso.
 
 ### Arresto sicuro
 
@@ -1689,6 +1689,6 @@ Le foto del cielo non fanno parte dell'app. Le scarichi dal sito di N.I.N.A. o l
 
 ---
 
-Manuale utente di Yacana, per la versione 1.0.5. Le schermate sono gli screenshot di riferimento dell'app stessa; le foto del cielo che contengono vengono dalla cache DSS di N.I.N.A., e lo stack di M 31 è composto da 544 pose da 20 s scattate con un Seestar S50 Pro ed elaborate in seguito.
+Manuale utente di Yacana, per la versione 1.1.0. Le schermate sono gli screenshot di riferimento dell'app stessa; le foto del cielo che contengono vengono dalla cache DSS di N.I.N.A., e lo stack di M 31 è composto da 544 pose da 20 s scattate con un Seestar S50 Pro ed elaborate in seguito.
 
 Hai trovato qualcosa di sbagliato o mancante? Apri una issue nel [tracker delle issue del progetto](https://github.com/yacana-app/yacana/issues).

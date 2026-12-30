@@ -2,7 +2,7 @@
 
 <img src="images/yacana-banner.png" width="320" alt="Yacana">
 
-**Manual de usuario · versión 1.0.5**
+**Manual de usuario · versión 1.1.0**
 
 # Toda a noite, desde o teu móbil
 
@@ -931,7 +931,7 @@ O historial lista cada toma gardada nesta sesión coa súa calidade, e marca as 
 
 - **A gráfica:** o HFR de cada toma como liña e as súas estrelas como barras, con **AF** onde houbo un autoenfoque.
 - **A lista,** as máis recentes primeiro: número, hora, filtro e exposición, HFR e estrelas.
-- **As tomas descartadas** teñen moitas menos estrelas ou un fondo moito máis brillante ca a mediana da sesión, e din por que: *nubes*, *poucas estrelas* ou *fondo alto*. Seguen gardadas no disco; só o apilado e o resumo as deixan fóra.
+- **As tomas descartadas** teñen moitas menos estrelas ou un fondo moito máis brillante ca a mediana das tomas do mesmo obxecto, e din por que: *nubes*, *poucas estrelas* ou *fondo alto*. Seguen gardadas no disco; só o apilado e o resumo as deixan fóra.
 
 A icona do filtro da parte superior mostra só as tomas descartadas. Abre o historial desde a miniatura xunto ao botón redondo de Imaxe.
 
@@ -1282,7 +1282,7 @@ Se o equipo deixa de responder, a secuencia entra en **pausa segura**: a exposic
 - **Detalles** abre Equipo.
 - **Mantén para parar** remata a secuencia.
 
-Comproba que o móbil segue na wifi do equipo e que o equipo ten alimentación. Cando volve a conexión, a secuencia continúa, e o diario rexistra canto tempo estivo perdida.
+Comproba que o móbil segue na wifi do equipo e que o equipo ten alimentación. Cando volve a conexión con todos os dispositivos, a secuencia continúa, e o diario rexistra canto tempo estivo perdida.
 
 ### Parada segura
 
@@ -1689,6 +1689,6 @@ As fotos do ceo non forman parte da app. Descárgalas da web de N.I.N.A. ou imp�
 
 ---
 
-Manual de usuario de Yacana, para a versión 1.0.5. As pantallas son as capturas de referencia da propia app; as fotos do ceo que aparecen nelas son da caché DSS de N.I.N.A., e o apilado de M 31 son 544 tomas de 20 s feitas cun Seestar S50 Pro e procesadas despois.
+Manual de usuario de Yacana, para a versión 1.1.0. As pantallas son as capturas de referencia da propia app; as fotos do ceo que aparecen nelas son da caché DSS de N.I.N.A., e o apilado de M 31 son 544 tomas de 20 s feitas cun Seestar S50 Pro e procesadas despois.
 
 Atopaches algo incorrecto ou que falta? Abre unha incidencia no [xestor de incidencias do proxecto](https://github.com/yacana-app/yacana/issues).
