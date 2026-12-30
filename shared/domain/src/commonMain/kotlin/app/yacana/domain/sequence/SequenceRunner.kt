@@ -31,11 +31,12 @@ import app.yacana.domain.solver.Centring
 import app.yacana.domain.solver.CentringState
 import app.yacana.ports.SkyPosition
 import app.yacana.ports.Solution
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -76,6 +77,8 @@ data class SequenceRun(
     val goals: Map<GoalKey, Int> = emptyMap(),
     /** When the mosaics that alternate stop for the night: the next astronomical dawn. */
     val dawn: Instant? = null,
+    /** When it started: its summary is of that night, read after noon too. */
+    val started: Instant? = null,
 )
 
 /**
@@ -86,11 +89,12 @@ data class SequenceRun(
  * the blocks around it, and runs autofocus when one fires; if that autofocus fails, as under
  * clouds, the triggers wait for the next exposures, so it is not tried again before every frame.
  * A recentre trigger solves the last light and centres again when it drifted too far. A centring or
- * an autofocus that fails is written down and the sequence goes on, as N.I.N.A.'s do by default;
- * any other failure stops it, with the reason, unless the link with the equipment is lost: then it
- * waits in a safe pause, and [resume] goes on from the item it was in, the frame in
- * progress lost. The run going on is kept in [progressFile], so that after the app closes or the
- * phone restarts [restore] brings it back. Tonight's hours are those of [zone].
+ * an autofocus that fails is written down and the sequence goes on, as N.I.N.A.'s do by default, and
+ * a frame that fails is taken again a couple of times; any other failure stops it, with the reason,
+ * unless the link with the equipment is lost: then it waits in a safe pause, and [resume] goes on
+ * from the item it was in, the frame in progress lost. The run going on is kept in [progressFile],
+ * so that after the app closes or the phone restarts [restore] brings it back. Tonight's hours are
+ * those of [zone].
  */
 @Suppress("TooManyFunctions") // Starting, pausing, resuming and stopping a run, and one function per kind of step.
 class SequenceRunner(
@@ -140,7 +144,7 @@ class SequenceRunner(
     fun start(sequence: Sequence) {
         if (job?.isActive == true) return
         framed = null
-        change { SequenceRun(sequence) }
+        change { SequenceRun(sequence, started = clock.now()) }
         job = scope.launch { run(sequence) }
     }
 
@@ -217,9 +221,10 @@ class SequenceRunner(
                 block(emptyList(), Scope(), from)
                 capture.sequenceEnded()
                 null
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                // Only the run's own cancellation, as it pauses or stops, ends it here: any other is a failure, or
+                // the run would stay as running with nothing going on.
+                currentCoroutineContext().ensureActive()
                 e.message ?: e::class.simpleName.orEmpty()
             }
         // A failure while the equipment does not answer well is the link's, not the sequence's: it waits.
@@ -552,7 +557,11 @@ class SequenceRunner(
         measured { centring(since(started)) }
         interrupted = true
         centred = (end as? CentringState.Centred)?.solution
-        if (end !is CentringState.Centred) journal.log("sequence_centring_failed", "target" to target.name, "end" to end.toString())
+        if (end !is CentringState.Centred) {
+            journal.log("sequence_centring_failed", "target" to target.name, "end" to end.toString())
+            // Not centred, as under clouds, its frames are worth taking; not while the mount still moves.
+            steps.connected().mount?.awaitStill()
+        }
     }
 
     /** Runs autofocus; false, and written down, if it failed. */
@@ -607,7 +616,7 @@ class SequenceRunner(
                 recentre(scope)
                 darksIfTemperature(scope, step, settings)
             }
-            capture.takeInSequence(settings)
+            take(settings)
             if (step.type == FrameType.Light && !interrupted) measured { frame(since(started) - settings.exposureSeconds) }
             val done = taken + index + 1
             change { it?.copy(done = it.done + (at to done)) }
@@ -615,6 +624,26 @@ class SequenceRunner(
             ditherIfDue(step, done, dither, scope)
         }
         if (step.type == FrameType.Dark) sensorTemperature()?.let { darkTemperatures[settings.darkKey()] = it }
+    }
+
+    /**
+     * Takes a frame of [settings], again when it fails, as when the camera does not hand it over in
+     * time, up to [FRAME_TRIES] times; a failure while the link stumbles is the link's, and the run waits.
+     */
+    @Suppress("TooGenericExceptionCaught") // Whatever failed, the next try may not.
+    private suspend fun take(settings: CaptureSettings) {
+        var tries = 1
+        while (true) {
+            try {
+                return capture.takeInSequence(settings)
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                if (tries == FRAME_TRIES || linkTroubleSoon()) throw e
+                journal.log("sequence_frame_again", "reason" to e.message, "try" to ++tries)
+                // Its time is not a frame's.
+                interrupted = true
+            }
+        }
     }
 
     /**
@@ -634,7 +663,7 @@ class SequenceRunner(
         interrupted = true
         val darks = step.darks(trigger.count)
         steps.filter(wheel, darks)
-        repeat(trigger.count) { capture.takeInSequence(settings.copy(type = FrameType.Dark)) }
+        repeat(trigger.count) { take(settings.copy(type = FrameType.Dark)) }
         darkTemperatures[key] = temperature
         steps.filter(wheel, step)
     }
@@ -777,6 +806,9 @@ private val HALF_DAY = 12.hours
 private val ALTITUDE_POLL = 1.minutes
 
 private const val MILLIS_PER_SECOND = 1000.0
+
+/** How many times a frame is tried before the run fails: one late frame is not worth the night. */
+private const val FRAME_TRIES = 3
 
 private const val ALTITUDE_NEEDS_TARGET = "Waiting for the altitude needs a block with a target"
 

@@ -29,6 +29,7 @@ internal class RunProgress(private val file: Path?) {
                     run.done.map { (item, frames) -> DoneFrames(item, frames) },
                     at.toEpochMilliseconds(),
                     run.rounds.map { (block, rounds) -> DoneRounds(block, rounds) },
+                    run.started?.toEpochMilliseconds(),
                 )
             path.parent?.let { SystemFileSystem.createDirectories(it) }
             SystemFileSystem.sink(path).buffered().use { it.writeString(Sequence.JSON.encodeToString(KeptRun.serializer(), kept)) }
@@ -53,6 +54,7 @@ internal class RunProgress(private val file: Path?) {
                 kept.done.associate { it.item to it.frames },
                 APP_CLOSED,
                 kept.rounds.associate { it.block to it.rounds },
+                started = kept.started?.let(Instant::fromEpochMilliseconds),
             )
         }
 
@@ -71,6 +73,7 @@ private class KeptRun(
     val done: List<DoneFrames>,
     val at: Long,
     val rounds: List<DoneRounds> = emptyList(),
+    val started: Long? = null,
 )
 
 @Serializable

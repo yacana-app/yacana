@@ -52,6 +52,7 @@ import androidx.navigation3.ui.NavDisplay
 import app.yacana.domain.equipment.Connection
 import app.yacana.domain.profile.DeviceRole
 import app.yacana.domain.sequence.RunStatus
+import app.yacana.domain.sequence.SequenceRun
 import app.yacana.domain.session.GuardState
 import app.yacana.domain.sky.Favourites
 import app.yacana.domain.sky.SkyObject
@@ -214,6 +215,8 @@ fun YacanaApp(app: AppInfo, services: AppServices, navigator: Navigator = rememb
     var skyList by rememberSaveable { mutableStateOf(false) }
     // The object whose photo asked to see it on the map, until the map has framed it.
     var mapTarget by remember { mutableStateOf<SkyObject?>(null) }
+    // The run whose summary was closed, for it to stay closed on coming back to Night.
+    var closedRun by remember { mutableStateOf<SequenceRun?>(null) }
 
     YacanaTheme(themeMode) {
         Surface(Modifier.fillMaxSize()) {
@@ -288,7 +291,7 @@ fun YacanaApp(app: AppInfo, services: AppServices, navigator: Navigator = rememb
                                             }, mapTarget, {
                                                 mapTarget =
                                                     null
-                                            }, onMenuOpen = { menuFor = it }) {
+                                            }, closedRun, { run -> closedRun = run }, onMenuOpen = { menuFor = it }) {
                                                 menuFor =
                                                     null
                                             }
@@ -389,6 +392,7 @@ fun YacanaApp(app: AppInfo, services: AppServices, navigator: Navigator = rememb
                                                 services.skyCaches,
                                                 services.centring,
                                                 services.targets,
+                                                services.skyBrowsing,
                                                 services.clock,
                                                 services.zone,
                                                 it.at,
@@ -741,12 +745,14 @@ private fun SectionRoot(
     onSkyList: (Boolean) -> Unit,
     mapTarget: SkyObject?,
     onMapTarget: () -> Unit,
+    closedRun: SequenceRun?,
+    onCloseRun: (SequenceRun) -> Unit,
     onMenuOpen: () -> Unit,
     onMenuClose: () -> Unit,
 ) {
     when (section) {
         Section.Night ->
-            NightScreen(services) { screen -> navigator.go(screen) }
+            NightScreen(services, closedRun, onCloseRun) { screen -> navigator.go(screen) }
 
         Section.Equipment -> EquipmentScreen(services.equipment, navigator::open)
 

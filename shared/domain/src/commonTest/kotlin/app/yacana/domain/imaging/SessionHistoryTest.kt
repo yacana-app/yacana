@@ -21,6 +21,7 @@ class SessionHistoryTest {
         filter: String? = "LP",
         type: FrameType = FrameType.Light,
         exposure: Double = 20.0,
+        target: String? = "C 20",
     ) = HistoryFrame(
         number = number,
         at = start + (number * 24).seconds,
@@ -34,6 +35,7 @@ class SessionHistoryTest {
         background = background,
         mad = mad,
         savedAs = "frame $number",
+        target = target,
     )
 
     /**
@@ -70,6 +72,14 @@ class SessionHistoryTest {
             mapOf(5 to DiscardReason.Clouds, 10 to DiscardReason.FewStars, 11 to DiscardReason.BrightBackground),
             discarded(frames),
         )
+    }
+
+    @Test
+    fun aFieldWithFewerStarsIsNotJudgedByTheOneBefore() {
+        // M 101, far from the Milky Way, after C 20 with the same settings.
+        val m101 = (10..18).map { frame(it, 400 + it, 2130.0, target = "M 101") }
+
+        assertEquals(mapOf(5 to DiscardReason.Clouds), discarded(c20 + m101))
     }
 
     @Test

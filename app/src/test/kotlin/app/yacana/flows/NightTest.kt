@@ -10,6 +10,7 @@ import app.yacana.ui.Section
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 /** "Night" as it is touched: tonight started, paused, resumed and stopped with its buttons. */
 class NightTest : FlowTest() {
@@ -44,5 +45,33 @@ class NightTest : FlowTest() {
 
         hold("Hold to stop")
         assertTrue(runner.state.value?.status != RunStatus.Running)
+    }
+
+    @Test
+    fun theSummaryIsLastNightsAlsoAfterNoon() {
+        show(Section.Night, connected = true)
+        tap("Start the night")
+        hold("Hold to stop")
+        assertTrue(appears("Night of October 4"))
+
+        now(Instant.parse("2026-10-05T11:30:00Z"))
+        tap("Equipment")
+        tap("Night")
+
+        assertTrue(appears("Night of October 4"))
+    }
+
+    @Test
+    fun aClosedSummaryStaysClosed() {
+        show(Section.Night, connected = true)
+        tap("Start the night")
+        hold("Hold to stop")
+        tapIcon("Close the summary")
+        assertTrue(appears("Prepare the night"))
+
+        tap("Equipment")
+        tap("Night")
+
+        assertTrue(appears("Prepare the night"))
     }
 }

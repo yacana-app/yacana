@@ -591,7 +591,11 @@ class CaptureController(
         // A read that fails now and then, as a Seestar busy with the frame may, is asked again.
         withTimeoutOrNull(settings.exposureSeconds.seconds + READY_MARGIN) {
             while (runCatchingDevice { camera.camera.imageReady() } != true) delay(READY_POLL)
-        } ?: error("The camera did not hand over its frame in time")
+        } ?: run {
+            // Thrown away, for the camera to be free for the next one.
+            if (info.canAbortExposure) runCatchingDevice { camera.camera.abortExposure() }
+            error("The camera did not hand over its frame in time")
+        }
         mutableState.update { it.copy(activity = CaptureActivity.Downloading) }
         val download = TimeSource.Monotonic.markNow()
         val frame = engine.download(

@@ -45,6 +45,7 @@ import app.yacana.domain.sequence.newTargetExposures
 import app.yacana.domain.sky.Ephemerides
 import app.yacana.domain.sky.Framing
 import app.yacana.domain.sky.ObjectSearch
+import app.yacana.domain.sky.SkyBrowsing
 import app.yacana.domain.sky.SkyCacheStore
 import app.yacana.domain.sky.SkyView
 import app.yacana.domain.sky.skySpot
@@ -107,6 +108,7 @@ fun FramingScreen(
     caches: SkyCacheStore?,
     centring: Centring,
     targets: Targets,
+    browsing: SkyBrowsing,
     clock: Clock,
     zone: () -> TimeZone,
     at: SkyPosition? = null,
@@ -138,7 +140,15 @@ fun FramingScreen(
     }
     // Without a rotator the camera does not turn: the framing takes its rotation, as plate solving measured it.
     val measured = state.active?.optics?.measuredRotationDeg
-    var framing by remember(item, field, measured) { mutableStateOf(Framing.of(item, field, measured ?: 0.0)) }
+    var framing by remember(item, field, measured) {
+        // As it was left, if it was being framed: a visit to Equipment, or a new solve, does not undo a mosaic.
+        val left = browsing.framing?.takeIf { (of, framing) -> of == item && framing.fieldDeg == field }?.second
+        mutableStateOf(left?.copy(rotationDeg = measured ?: 0.0) ?: Framing.of(item, field, measured ?: 0.0))
+    }
+    val onFraming = { changed: Framing ->
+        framing = changed
+        browsing.framing = item to changed
+    }
     var viewField by remember(item, field) { mutableDoubleStateOf(max(framing.widthDeg, framing.heightDeg) * AROUND) }
     // A mosaic of other columns or rows shows whole, as the framing does when it opens.
     LaunchedEffect(framing.columns, framing.rows) { viewField = max(framing.widthDeg, framing.heightDeg) * AROUND }
@@ -148,7 +158,7 @@ fun FramingScreen(
         // As the sky looks from the profile's site now, the zenith up, as the map.
         val site = state.active?.location
         val roll = site?.let { SkyView.zenithUp(framing.center, it.latitude, Ephemerides.localSiderealDeg(clock.now(), it)) } ?: 0.0
-        Sky(framing, viewField, roll, caches, open, { framing = it }, { viewField = it }, Modifier.fillMaxWidth().weight(1f))
+        Sky(framing, viewField, roll, caches, open, onFraming, { viewField = it }, Modifier.fillMaxWidth().weight(1f))
         Row(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 YacanaIcons.HandMove,
@@ -163,7 +173,7 @@ fun FramingScreen(
                 modifier = Modifier.padding(start = 6.dp),
             )
         }
-        Controls(framing, measured != null, state.active?.location?.let { site -> high(framing, site, clock, zone()) }) { framing = it }
+        Controls(framing, measured != null, state.active?.location?.let { site -> high(framing, site, clock, zone()) }, onFraming)
         if (added) {
             // As "Sky · framing, added": on to the next target, or to tonight's plan.
             Muted(stringResource(Res.string.framing_added, item.name()))

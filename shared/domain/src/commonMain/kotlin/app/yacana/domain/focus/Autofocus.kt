@@ -16,18 +16,19 @@ import app.yacana.domain.imaging.CaptureController
 import app.yacana.domain.profile.AutofocusOptions
 import app.yacana.domain.session.Journal
 import app.yacana.domain.session.log
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.max
 import kotlin.math.sqrt
 import kotlin.time.Clock
@@ -173,13 +174,18 @@ class Autofocus(
         val run = Run(focuser, connected, options, focuser.focuser.position())
         journal.log("autofocus_started", "position" to run.initial, "step" to run.options.stepSize, "fitting" to run.options.fitting.name)
         try {
-            withTimeout(run.options.timeoutSeconds.seconds) { run.measure() }
-        } catch (e: CancellationException) {
+            val inTime = withTimeoutOrNull(run.options.timeoutSeconds.seconds) { run.measure() } != null
+            if (!inTime) {
+                // The frame it was waiting for goes on by itself, and would be in the way of the next one.
+                capture.abort()
+                run.fail(AutofocusFailure.Error(IllegalStateException("The autofocus ran out of time")))
+            }
+        } catch (e: Exception) {
+            // Its frame aborted from another screen fails the autofocus; only its own cancellation ends whoever waits for it.
+            if (currentCoroutineContext().isActive) return run.fail(AutofocusFailure.Error(e))
             run.restore()
             mutableState.value = AutofocusState.Idle
             throw e
-        } catch (e: Exception) {
-            run.fail(AutofocusFailure.Error(e))
         }
     }
 

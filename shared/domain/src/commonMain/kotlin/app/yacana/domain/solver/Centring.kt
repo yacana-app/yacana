@@ -16,11 +16,12 @@ import app.yacana.domain.session.Journal
 import app.yacana.domain.session.log
 import app.yacana.ports.SkyPosition
 import app.yacana.ports.Solution
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -147,9 +148,9 @@ class Centring(
         val end =
             try {
                 if (mount == null) CentringState.Failed(target, 0, CentringFailure.NoMount) else attempts(target, mount, options)
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                // Its frame aborted from another screen fails the centring; only its own cancellation ends whoever waits for it.
+                currentCoroutineContext().ensureActive()
                 val working = state.value as? CentringState.Working
                 CentringState.Failed(target, working?.attempt ?: 0, CentringFailure.Error(e), working?.offArcsec)
             }

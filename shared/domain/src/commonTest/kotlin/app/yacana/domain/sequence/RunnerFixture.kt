@@ -18,6 +18,7 @@ import app.yacana.domain.imaging.FakeStore
 import app.yacana.domain.imaging.FrameType
 import app.yacana.domain.imaging.seestarCamera
 import app.yacana.domain.imaging.seestarFilterWheel
+import app.yacana.domain.profile.AutofocusOptions
 import app.yacana.domain.profile.DeviceRef
 import app.yacana.domain.profile.Location
 import app.yacana.domain.profile.Profile
@@ -84,6 +85,9 @@ abstract class RunnerFixture {
             override fun now() = TEST_NIGHT
         }
 
+    /** The camera of the last [runner]. */
+    internal lateinit var capture: CaptureController
+
     /** M 31 in J2000, where the fake solver finds every frame. */
     internal val m31 = SkyTarget("M 31", 0.712, 41.27)
 
@@ -101,7 +105,10 @@ abstract class RunnerFixture {
         location: Location? = null,
         solver: PlateSolver = M31Solver(),
         mosaic: MosaicProgress = MosaicProgress(),
+        /** With them, the profile has a focuser too. */
+        focusing: AutofocusOptions? = null,
     ): SequenceRunner {
+        if (focusing != null) seestar.focuser()
         val http = fakeHttp(StandardTestDispatcher(testScheduler), seestar)
         val platform =
             object : EquipmentPlatform {
@@ -124,14 +131,15 @@ abstract class RunnerFixture {
                     camera = DeviceRef(seestar.url, 0, "camera-0", "Seestar Telephoto Camera"),
                     filterWheel = DeviceRef(seestar.url, 0, "filterwheel-0", "Seestar Filter Wheel"),
                     switches = DeviceRef(seestar.url, 0, "switch-0", "Seestar Switch"),
+                    focuser = focusing?.let { DeviceRef(seestar.url, 0, "focuser-0", "Seestar Focuser") },
                 ),
-                options = ProfileOptions(sendTimeAndLocation = false),
+                options = ProfileOptions(sendTimeAndLocation = false, autofocus = focusing ?: AutofocusOptions()),
                 location = location,
             ),
         )
         equipment.connect()
         equipment.state.first { it.connection is Connection.Connected }
-        val capture =
+        capture =
             CaptureController(equipment, FakeEngine(), store, platform, backgroundScope, "Yacana test", clock, { TimeZone.UTC }, journal)
         val solving = PlateSolving(equipment, capture, solver, backgroundScope, journal)
         val centring = Centring(equipment, capture, solving, backgroundScope, journal, clock, settle = Duration.ZERO)
@@ -177,6 +185,23 @@ private fun FakeAlpaca.dewHeater() {
         "switchstep" to "1",
         "getswitchvalue" to "0",
     ).forEach { (member, value) -> values["switch/0/$member"] = value }
+}
+
+/** An absolute focuser that is always where it is asked to go. */
+private fun FakeAlpaca.focuser() {
+    devices += Triple("Focuser", 0, "focuser-0")
+    mapOf(
+        "connected" to "false",
+        "absolute" to "true",
+        "maxstep" to "2600",
+        "maxincrement" to "2600",
+        "position" to "1300",
+        "ismoving" to "false",
+        "temperature" to "10.0",
+        "tempcomp" to "false",
+        "tempcompavailable" to "false",
+        "stepsize" to "1.0",
+    ).forEach { (member, value) -> values["focuser/0/$member"] = value }
 }
 
 /** ASTAP finding nothing in any frame, as under clouds. */

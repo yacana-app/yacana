@@ -217,6 +217,9 @@ internal class TestApp(
     /** The Seestar on the WiFi, which keeps what it is sent. */
     val seestar = FakeSeestar()
 
+    /** What time it is: always [TEST_NOW], unless a test moves it. */
+    var now = TEST_NOW
+
     /** How many times the session log was exported. */
     var logExports = 0
         private set
@@ -313,7 +316,7 @@ internal class TestApp(
         // A fixed clock, so the saved file's name is the same in every run.
         val clock =
             object : Clock {
-                override fun now() = TEST_NOW
+                override fun now() = this@TestApp.now
             }
         val madrid = TimeZone.of("Europe/Madrid")
         val stacking = LiveStacking(engine, store, zone = { madrid })
@@ -354,7 +357,7 @@ internal class TestApp(
             centring = centring,
             polarAlignment = polar,
             autofocus = autofocus,
-            sequence = SequenceRunner(equipment, capture, centring, autofocus, scope),
+            sequence = SequenceRunner(equipment, capture, centring, autofocus, scope, clock = clock),
             flats = FlatsAssistant(equipment, capture, scope),
             objects = objects,
             favourites = Favourites().apply { favourites.forEach(::toggle) },

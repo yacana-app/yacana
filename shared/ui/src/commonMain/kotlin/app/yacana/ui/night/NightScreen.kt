@@ -95,10 +95,10 @@ import kotlin.time.Instant
  * Sun, the Moon and the dark hours without the Moon at the profile's site, then "Prepare
  * the night" and the button that starts the night. While a sequence goes on, as "Night ·
  * sequence running". While the session's guard reconnects or stops safely, its
- * warning, as "Night · alert".
+ * warning, as "Night · alert". After a run, its summary, unless it is the one [closed] with its ✕.
  */
 @Composable
-fun NightScreen(services: AppServices, open: (Screen) -> Unit) {
+fun NightScreen(services: AppServices, closed: SequenceRun?, onClose: (SequenceRun) -> Unit, open: (Screen) -> Unit) {
     val equipment = services.equipment
     val runner = services.sequence
     val guard = services.guard
@@ -141,10 +141,10 @@ fun NightScreen(services: AppServices, open: (Screen) -> Unit) {
     val pace = profile.pace()
     val plan = NightPlan.of(targets, now, planned?.astronomicalDusk, planned?.astronomicalDawn, dither, pace, profile.foreseeing(triggers))
     val current = run?.takeIf { going }
-    // After the run, its summary, until its ✕.
-    var closed by remember { mutableStateOf<SequenceRun?>(null) }
+    // The run's summary is of the night it started in, also after noon.
     val ended = run?.takeIf { !going && it !== closed }
-    val since = nightStart(evening, zone())
+    val runEvening = evening(run?.started ?: now, zone())
+    val since = nightStart(runEvening, zone())
     val diary = rememberDiary(services.journal, frames, since, run?.status)
     // The summary is of the last run, from its start.
     val runStart = diary.lastOrNull { it is DiaryEvent.Started }?.at ?: since
@@ -181,7 +181,7 @@ fun NightScreen(services: AppServices, open: (Screen) -> Unit) {
             when {
                 ended != null -> {
                     val runDiary = diary.filter { it.at >= runStart }
-                    NightSummaryCards(nightSummary(runDiary, frames, runStart), runDiary, evening, zone()) { closed = ended }
+                    NightSummaryCards(nightSummary(runDiary, frames, runStart), runDiary, runEvening, zone()) { onClose(ended) }
                 }
 
                 current == null -> Before(services, night, open, onCalendar = { calendarOpen = true }) {
