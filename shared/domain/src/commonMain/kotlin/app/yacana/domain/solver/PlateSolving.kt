@@ -99,15 +99,16 @@ class PlateSolving(
 
     /**
      * Solves [frame] now, as [solveLastFrame] does, and returns how it went, which [state] shows
-     * too. Without [blind], it only searches near the mount.
+     * too. It searches first around [near], in J2000, or else where the mount pointed; without
+     * [blind], only there.
      */
-    suspend fun solve(frame: CapturedFrame, blind: Boolean = true): SolveState {
-        plan(frame)?.let { run(it, blind) }
+    suspend fun solve(frame: CapturedFrame, blind: Boolean = true, near: SkyPosition? = null): SolveState {
+        plan(frame, near)?.let { run(it, blind) }
         return state.value
     }
 
     /** What to solve and how, or null with the reason in [state]. */
-    private fun plan(last: CapturedFrame?): Plan? {
+    private fun plan(last: CapturedFrame?, near: SkyPosition? = null): Plan? {
         val options = equipment.state.value.active?.options ?: ProfileOptions()
         val database = options.starDatabase
         if (last == null || database !in solver.installedDatabases()) {
@@ -123,7 +124,7 @@ class PlateSolving(
             // ASTAP wants the frame's height in degrees; 0 lets it find the scale itself.
             fieldHeightDeg = scale?.let { last.frame.height * it / ARCSEC_PER_DEGREE } ?: 0.0,
             // The mount's position during the exposure, in J2000 as ASTAP wants it.
-            hint = taken.mount?.let { mountState ->
+            hint = near ?: taken.mount?.let { mountState ->
                 val position = SkyPosition(mountState.rightAscensionHours, mountState.declinationDeg)
                 mount()?.fromMount(position, taken.start) ?: position
             },
