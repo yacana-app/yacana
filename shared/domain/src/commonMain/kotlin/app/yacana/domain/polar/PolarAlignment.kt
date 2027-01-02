@@ -21,7 +21,9 @@ import app.yacana.domain.solver.SolveState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -81,7 +83,7 @@ sealed interface PolarFailure {
 /**
  * Three-point polar alignment, as N.I.N.A.'s TPPA plugin:
  * three frames, turning only the right ascension axis between them, give the mount's axis and its
- * error; then frames solved near where the mount points follow the error while the screws turn.
+ * error; then frames solved near the one before follow the error while the screws turn.
  * The frames are not saved; they show in Imaging.
  */
 class PolarAlignment(
@@ -105,29 +107,43 @@ class PolarAlignment(
     /** The profile's options. */
     val options: PolarAlignmentOptions get() = equipment.state.value.active?.options?.polarAlignment ?: PolarAlignmentOptions()
 
-    /** Measures from where the mount points now, then follows the error until [stop]. */
+    /** Measures from where the mount points now, then follows the error until [stop]; or measures again, while it follows. */
     fun start() {
-        job?.cancel()
-        job = scope.launch { run() }
+        val before = job?.takeIf { it.isActive }
+        before?.cancel()
+        keepAdjusted()
+        mutableState.value = PolarAlignmentState.Measuring(1, MeasureStep.Exposing, emptyList())
+        job =
+            scope.launch {
+                if (before != null) {
+                    // The frame it was taking goes on by itself, and the camera takes one at a time.
+                    before.join()
+                    capture.awaitFrame()
+                }
+                run()
+            }
     }
 
     /** Ends the alignment: the mount stops turning and the exposure in progress is thrown away. */
     fun stop() {
         job?.cancel()
         capture.abort()
-        (state.value as? PolarAlignmentState.Adjusting)?.let { left ->
-            mutableLast.value = left
-            // How the screws left the axis, for the night's report.
-            journal.log(
-                "polar_alignment_finished",
-                "altitudeArcsec" to left.current.altitudeDeg * ARCSEC_PER_DEGREE,
-                "azimuthArcsec" to left.current.azimuthDeg * ARCSEC_PER_DEGREE,
-                "totalArcsec" to left.current.totalDeg * ARCSEC_PER_DEGREE,
-                "initialTotalArcsec" to left.initial.totalDeg * ARCSEC_PER_DEGREE,
-            )
-        }
+        keepAdjusted()
         mutableState.value = PolarAlignmentState.Idle
         scope.launch { runCatching { mount()?.move(TelescopeAxis.Primary, 0.0) } }
+    }
+
+    /** Keeps how the screws left the axis, if they were turning, in [last] and for the night's report. */
+    private fun keepAdjusted() {
+        val left = state.value as? PolarAlignmentState.Adjusting ?: return
+        mutableLast.value = left
+        journal.log(
+            "polar_alignment_finished",
+            "altitudeArcsec" to left.current.altitudeDeg * ARCSEC_PER_DEGREE,
+            "azimuthArcsec" to left.current.azimuthDeg * ARCSEC_PER_DEGREE,
+            "totalArcsec" to left.current.totalDeg * ARCSEC_PER_DEGREE,
+            "initialTotalArcsec" to left.initial.totalDeg * ARCSEC_PER_DEGREE,
+        )
     }
 
     @Suppress("TooGenericExceptionCaught") // Whatever failed is shown.
@@ -159,6 +175,7 @@ class PolarAlignment(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            keepAdjusted()
             mutableState.value = PolarAlignmentState.Failed(PolarFailure.Error(e))
             journal.log("polar_alignment_error", "reason" to e.message)
         }
@@ -174,7 +191,7 @@ class PolarAlignment(
                 turn(mount, options)
             }
             mutableState.value = PolarAlignmentState.Measuring(point, MeasureStep.Exposing, solveTimes.toList())
-            val frame = capture.takeForSolving(options.exposureSeconds, options.binning)
+            val frame = take(options)
             mutableState.value = PolarAlignmentState.Measuring(point, MeasureStep.Solving, solveTimes.toList())
             val started = TimeSource.Monotonic.markNow()
             val solved = solving.solve(frame, blind = !options.hintOnly)
@@ -187,6 +204,21 @@ class PolarAlignment(
             points += SolvedPoint(solved.solution.centre, middle(frame))
         }
         return PolarErrorMeasurement(points, site, Atmosphere.STANDARD, options.refractionAdjustment)
+    }
+
+    /** Takes a frame, again when it fails, as when the Seestar trips over a read, up to [FRAME_TRIES] times. */
+    @Suppress("TooGenericExceptionCaught") // Whatever failed, the next try may not.
+    private suspend fun take(options: PolarAlignmentOptions): CapturedFrame {
+        repeat(FRAME_TRIES - 1) {
+            try {
+                return capture.takeForSolving(options.exposureSeconds, options.binning)
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                journal.log("polar_alignment_frame_again", "reason" to e.message)
+                delay(FRAME_PAUSE)
+            }
+        }
+        return capture.takeForSolving(options.exposureSeconds, options.binning)
     }
 
     /**
@@ -220,16 +252,22 @@ class PolarAlignment(
         delay(settle)
     }
 
-    /** Frames solved near the mount follow the error, until [stop]. */
+    /**
+     * Frames solved near the last one that did follow the error, until [stop]: with the axis far
+     * from the pole, the telescope is degrees away from where the mount says. After two that do not
+     * solve, one is looked for near the mount, which the screws bring the telescope to.
+     */
     private suspend fun follow(measurement: PolarErrorMeasurement, options: PolarAlignmentOptions) {
         var shown =
             PolarAlignmentState.Adjusting(measurement.northern, measurement.initial, measurement.initial, measurement.reference.at)
         mutableState.value = shown
+        var near = measurement.reference.centre
         while (true) {
-            val frame = capture.takeForSolving(options.exposureSeconds, options.binning)
-            val solved = solving.solve(frame, blind = false)
+            val frame = take(options)
+            val solved = solving.solve(frame, blind = false, near = near.takeIf { shown.missed % LOOKS < LOOKS - 1 })
             shown =
                 if (solved is SolveState.Solved) {
+                    near = solved.solution.centre
                     val at = middle(frame)
                     val current = measurement.current(SolvedPoint(solved.solution.centre, at))
                     shown.copy(
@@ -265,6 +303,11 @@ class PolarAlignment(
         const val ARCMIN_PER_DEGREE = 60.0
         const val HALF_CIRCLE = 180.0
         const val TIMEOUT_FACTOR = 2.0
+
+        /** Of these frames in a row without solving, the last is looked for near the mount. */
+        const val LOOKS = 3
+        const val FRAME_TRIES = 3
+        val FRAME_PAUSE = 1.seconds
         val TURN_POLL = 100.milliseconds
         val SLEW_END = 30.seconds
 

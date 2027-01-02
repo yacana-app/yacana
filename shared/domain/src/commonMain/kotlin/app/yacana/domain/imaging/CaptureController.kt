@@ -240,10 +240,19 @@ class CaptureController(
             wheel.names.indexOfFirst { it.equals(LIGHT_FILTER, ignoreCase = true) }.takeIf { it >= 0 }
                 ?: filterBeforeDark?.takeIf { it != dark }
                 ?: wheel.names.indices.firstOrNull { it != dark }
-        if (dark >= 0 && light != null && wheel.wheel.position() == dark) {
+        if (dark >= 0 && light != null && positionOf(wheel) == dark) {
             journal.log("dark_filter_left", "filter" to wheel.names[light])
             wheel.select(light)
         }
+    }
+
+    /** Where [wheel] is, asked again when the read fails, as a Seestar's does now and then; the last failure is thrown. */
+    private suspend fun positionOf(wheel: FilterWheelMediator): Int? {
+        repeat(READ_TRIES - 1) {
+            runCatchingDevice { wheel.wheel.position() }?.let { return it }
+            delay(READY_POLL)
+        }
+        return wheel.wheel.position()
     }
 
     /** Moves [wheel] to its Dark filter for darks and bias, or away from it for lights and flats. */
@@ -286,21 +295,24 @@ class CaptureController(
             save = false,
         )
         mutableState.update { it.copy(error = null) }
+        // A failure goes to whoever waits for the frame, and no further.
         val taking =
             scope.async {
                 try {
-                    leaveDarkFilter()
-                    // After the frame before is shown, which it would otherwise free while that is stacked.
-                    takeOne(settings).also {
-                        saving?.join()
-                        show(it, savedAs = null, number = 0)
+                    runCatching {
+                        leaveDarkFilter()
+                        // After the frame before is shown, which it would otherwise free while that is stacked.
+                        takeOne(settings).also {
+                            saving?.join()
+                            show(it, savedAs = null, number = 0)
+                        }
                     }
                 } finally {
                     mutableState.update { it.copy(activity = CaptureActivity.Idle) }
                 }
             }
         job = taking
-        val pending = taking.await()
+        val pending = taking.await().getOrThrow()
         return state.value.last?.takeIf { it.capture == pending.capture } ?: error("The frame was replaced before it was solved")
     }
 
@@ -451,6 +463,11 @@ class CaptureController(
         mutableState.update { it.copy(looping = false, activity = CaptureActivity.Idle) }
         val camera = connected()?.camera ?: return
         if (camera.info.canAbortExposure) scope.launch { runCatchingDevice { camera.camera.abortExposure() } }
+    }
+
+    /** Returns once the frame in progress, if there is one, is over. */
+    suspend fun awaitFrame() {
+        job?.join()
     }
 
     private fun start(loop: Boolean) {
@@ -787,6 +804,9 @@ class CaptureController(
 
     private companion object {
         val READY_POLL = 250.milliseconds
+
+        /** How many times a read that fails is asked before giving up. */
+        const val READ_TRIES = 3
 
         /** How often a loop waiting for the equipment looks at its link. */
         val LINK_POLL = 1.seconds

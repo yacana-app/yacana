@@ -59,6 +59,7 @@ import app.yacana.ports.Solution
 import app.yacana.ports.SolveRequest
 import app.yacana.ports.StarDetection
 import app.yacana.ports.Stretch
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -71,6 +72,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemTemporaryDirectory
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sign
 import kotlin.math.sqrt
@@ -83,6 +85,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -544,6 +547,113 @@ class CaptureControllerTest {
         assertEquals(hypot(0.1, 0.05) * 3600, finished["initialTotalArcsec"] as Double, 2.0)
     }
 
+    /** The assistant with [wedge], following its error. */
+    private suspend fun TestScope.following(wedge: TurningMount, wheel: Boolean = false): PolarAlignment {
+        val capture = connected(ProfileOptions(sendTimeAndLocation = false, starDatabase = "D50"), location = site, wheel = wheel)
+        val solving = PlateSolving(equipment, capture, wedge.solver, backgroundScope, journal)
+        val polar = PolarAlignment(equipment, capture, solving, backgroundScope, journal, clock, settle = Duration.ZERO)
+        polar.start()
+        polar.state.first { it is PolarAlignmentState.Adjusting }
+        return polar
+    }
+
+    /** Waits until the error it follows is [totalDeg], give or take [within], a minute at most. */
+    private suspend fun PolarAlignment.follows(totalDeg: Double, within: Double = 0.01) = withTimeout(1.minutes) {
+        state.first { it is PolarAlignmentState.Adjusting && abs(it.current.totalDeg - totalDeg) < within }
+    }
+
+    /** An axis [degrees] off the refracted pole, too high and too far east. */
+    private fun offPole(degrees: Double) = AltAz(refractedAltitude(40.0, Atmosphere.STANDARD) + 0.8 * degrees, 0.6 * degrees)
+
+    @Test
+    fun aWheelThatDoesNotSayWhereItIsAtOnceIsAskedAgain() = runTest {
+        seestar.seestarFilterWheel(1)
+        val capture = connected(wheel = true)
+        seestar.notImplemented += "filterwheel/0/position"
+        val frame = async { capture.takeForSolving(1.0) }
+        delay(300.milliseconds)
+        seestar.notImplemented -= "filterwheel/0/position"
+
+        assertEquals(1.0, frame.await().capture.exposureSeconds)
+    }
+
+    @Test
+    fun aFrameThatFailsDoesNotEndThePolarAlignment() = runTest {
+        seestar.seestarFilterWheel(1)
+        val wedge = TurningMount(offPole(0.1))
+        val polar = following(wedge, wheel = true)
+
+        seestar.notImplemented += "filterwheel/0/position"
+        delay(2.seconds)
+        seestar.notImplemented -= "filterwheel/0/position"
+        wedge.correct()
+        polar.follows(0.0)
+
+        assertTrue("polar_alignment_frame_again" in events.map { it.first })
+        assertTrue("polar_alignment_error" !in events.map { it.first })
+    }
+
+    @Test
+    fun framesThatKeepFailingEndThePolarAlignmentWithItsLastError() = runTest {
+        seestar.seestarFilterWheel(1)
+        val polar = following(TurningMount(offPole(0.1)), wheel = true)
+
+        seestar.notImplemented += "filterwheel/0/position"
+        val end = withTimeout(1.minutes) { polar.state.first { it is PolarAlignmentState.Failed } } as PolarAlignmentState.Failed
+
+        assertIs<PolarFailure.Error>(end.reason)
+        assertEquals(2, events.count { it.first == "polar_alignment_frame_again" })
+        assertEquals(0.1, polar.last.value!!.current.totalDeg, 0.01)
+    }
+
+    @Test
+    fun measuringAgainWaitsForTheFrameInProgress() = runTest {
+        val wedge = TurningMount(offPole(0.1))
+        val polar = following(wedge)
+        // The camera is in the middle of a frame.
+        val camera = seestar.onPut
+        var late = true
+        seestar.onPut = { member, form ->
+            camera(member, form)
+            if (member == "camera/0/startexposure" && late) seestar.values["camera/0/imageready"] = "false"
+        }
+        delay(5.seconds)
+
+        polar.start()
+        assertIs<PolarAlignmentState.Measuring>(polar.state.value)
+        delay(1.seconds)
+        late = false
+        seestar.values["camera/0/imageready"] = "true"
+        polar.follows(0.1)
+
+        assertEquals(4, wedge.turns, "the three points again")
+        assertTrue("polar_alignment_error" !in events.map { it.first })
+        assertEquals(1, events.count { it.first == "polar_alignment_finished" }, "how the first one was left")
+    }
+
+    @Test
+    fun farFromThePoleTheErrorFollowsTheScrews() = runTest {
+        // The mount says it points elsewhere, beyond the solver's radius.
+        val wedge = TurningMount(offPole(9.0), blindOnlyFrom = 5.0)
+        val polar = following(wedge)
+
+        for (left in listOf(6.0, 3.0)) {
+            wedge.correct(left)
+            polar.follows(left, within = 0.1)
+        }
+    }
+
+    @Test
+    fun aJumpOfTheScrewsIsFoundWhereTheMountSays() = runTest {
+        val wedge = TurningMount(offPole(9.0), blindOnlyFrom = 5.0)
+        val polar = following(wedge)
+
+        // Onto the pole at once, where the mount is right; the plugin's estimate is rough after so big a turn.
+        wedge.correct()
+        wedge.report()
+        polar.follows(0.0, within = 1.0)
+    }
+
     @Test
     fun withoutASiteThereIsNoPoleToMeasureFrom() = runTest {
         val capture = connected(ProfileOptions(sendTimeAndLocation = false, starDatabase = "D50"))
@@ -558,10 +668,10 @@ class CaptureControllerTest {
 
     /**
      * The fake Seestar on a wedge whose axis points at [axis]: turning the right ascension axis
-     * turns the telescope around it, and [solver] finds where the telescope points. The clock
-     * stands still, so the sky does too.
+     * turns the telescope around it, and [solver] finds where the telescope points, unless it looks
+     * around somewhere further than [blindOnlyFrom] degrees. The clock stands still, so the sky does too.
      */
-    private inner class TurningMount(private var axis: AltAz) {
+    private inner class TurningMount(private var axis: AltAz, private val blindOnlyFrom: Double = 180.0) {
         private val t = "telescope/0/"
         private var direction = AltAz(55.0, 20.0)
         var turns = 0
@@ -581,9 +691,9 @@ class CaptureControllerTest {
             }
         }
 
-        /** The screws turn: the axis goes onto the refracted pole, and the telescope with it. */
-        fun correct() {
-            val pole = AltAz(refractedAltitude(40.0, Atmosphere.STANDARD), 0.0)
+        /** The screws turn: the axis goes onto the refracted pole, or [left] degrees off it, and the telescope with it. */
+        fun correct(left: Double = 0.0) {
+            val pole = offPole(left)
             val up = Vector3(0.0, 0.0, 1.0)
             val byAzimuth = pole.azimuthDeg - axis.azimuthDeg
             var turned = direction.toVector().rotate(up, -byAzimuth)
@@ -598,9 +708,20 @@ class CaptureControllerTest {
             object : PlateSolver {
                 override fun installedDatabases() = setOf("D50")
 
-                override suspend fun solve(frame: Frame, headers: List<HeaderCard>, request: SolveRequest): Solution? =
-                    Solution(j2000FromObserved(direction, clock.now() + 0.5.seconds, site, Atmosphere.STANDARD), 0.0, 2.4)
+                override suspend fun solve(frame: Frame, headers: List<HeaderCard>, request: SolveRequest): Solution? {
+                    val centre = place()
+                    val away = request.hint?.let { separationArcsec(it, centre) / 3600 } ?: 0.0
+                    return if (away <= blindOnlyFrom) Solution(centre, 0.0, 2.4) else null
+                }
             }
+
+        /** The mount says it points where it does. */
+        fun report() {
+            seestar.values[t + "rightascension"] = place().raHours.toString()
+            seestar.values[t + "declination"] = place().decDeg.toString()
+        }
+
+        private fun place() = j2000FromObserved(direction, clock.now() + 0.5.seconds, site, Atmosphere.STANDARD)
     }
 
     /** The Seestar's telephoto focuser, 0 to 2,600 steps (spike S3), at [position]; a move ends at once. */
